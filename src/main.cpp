@@ -23,8 +23,6 @@ void display() {
     bezierPlanePaint();
     break;
   default:
-    // printTextBox("Option selected is
-    // invalid",0,INITIAL_WINDOW_WIDTH,0,INITIAL_WINDOW_HEIGHT,0,HORIZONTAL_TEXT_BOX_MARGIN,VERTICAL_TEXT_BOX_MARGIN,DEFAULT_FONT_SIZE,DEFAULT_TEXT_RED_CHANNEL_VALUE,DEFAULT_TEXT_GREEN_CHANNEL_VALUE,DEFAULT_TEXT_ALPHA_CHANNEL_VALUE);
     std::cout << "Option selected is invalid" << std::endl;
     // optional: handle unexpected values
     break;
@@ -231,25 +229,28 @@ void menuHandler(int menuOption) {
            "to the current question with all its points on the same plane"
         << std::endl;
     std::cout << "Click \"Reset Camera\" to undo all movements and rotations "
-                 "made with the keyboard"
+                 "made with the keyboard and mouse"
               << std::endl;
     std::cout << "Click \"Toggle Curve Visualization\" to display the curves "
                  "either with points or with lines"
               << std::endl;
+    std::cout << "Click \"Toggle Plane Visualization\" to display the plane "
+                 "either with points or with surface"
+              << std::endl;
     std::cout << "Hold SHIFT and use the mouse or the arrow keys, to move the "
                  "objects left/right/top/bottom"
               << std::endl;
-    std::cout << "Hold SHIFT+Z and use the mouse wheel, the up/down arrow keys "
-                 "or the mouse vertically to move the objects on the z-axis"
+    std::cout << "Hold SHIFT+Z and use the up/down arrow keys, or hold SHIFT and use the mouse wheel"
+                 "or move the mouse vertically to move the objects on the z-axis"
               << std::endl;
     std::cout << "Hold CTRL and use the mouse or the arrow keys, to rotate the "
                  "objects around the x and y axis"
               << std::endl;
-    std::cout << "Hold CTRL+Z and use the mouse wheel, the up/down keys or the "
-                 "mouse circurarly to rotate the objects around the z axis"
+    std::cout << "Hold CTRL+Z and use the arrow keys or hold CTRL and use the mouse wheel or the "
+                 "mouse circularly to rotate the objects around the z axis"
               << std::endl;
     std::cout << "The title of the window changes to reflect the currently "
-                 "view question, after a question is manually selected"
+                 "viewed question, after a question is manually selected"
               << std::endl;
     break;
   case RELOAD_DEFAULT_POINTS_MENU_OPTION:
@@ -319,6 +320,7 @@ int main(int argc, char **argv) {
 
   glutInitWindowSize(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT);
   glutCreateWindow("OpenGL Project 1 Remastered");
+  menuHandler(INITIAL_PROJECT_QUESTION);
 
   glutReshapeFunc(windowResized);
 

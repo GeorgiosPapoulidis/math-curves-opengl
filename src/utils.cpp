@@ -52,7 +52,7 @@ void randomizeVectorValues(std::vector<std::array<GLfloat, 3>> &controlPoints,
       windowZ = 0.5d;
     }
 
-    // Tranlate the random point from the camera space to the world space
+    // Translate the random point from the camera space to the world space
     GLdouble worldX, worldY, worldZ;
     gluUnProject(windowX, windowY, windowZ, modelviewMatrix.data(),
         projectionMatrix.data(), viewport.data(), &worldX, &worldY, &worldZ);

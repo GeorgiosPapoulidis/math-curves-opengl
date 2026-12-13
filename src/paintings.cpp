@@ -1,6 +1,5 @@
 #include "paintings.h"
 #include "config.h"
-#include "curveCalculations.h"
 #include "utils.h"
 #include <GL/freeglut.h>
 #include <algorithm>
@@ -199,8 +198,6 @@ void bezierPlanePaint() {
   glEnd();
 
   // Print plane
-  GLint viewport[4];
-  glGetIntegerv(GL_VIEWPORT, viewport);
 
   if (displayPlaneAsSurface) {
     glBegin(GL_QUADS);
@@ -242,8 +239,3 @@ void bezierPlanePaint() {
     glEnd();
   }
 }
-
-void printTextBox(const std::string &text, double leftSide, double rightSide,
-    double bottomSide, double topSide, double depth, double marginX,
-    double marginY, double fontSize, GLfloat redChannel, GLfloat greenChannel,
-    GLfloat blueChannel);

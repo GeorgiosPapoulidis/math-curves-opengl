@@ -14,8 +14,6 @@ void mouseWheel(int, int direction, int, int) {
     } else {
       moveCamera(0.0f, 0.0f, Z_AXIS_MOVEMENT_INCREMENT);
     }
-
-    glutPostRedisplay();
     return;
   }
 
@@ -27,14 +25,12 @@ void mouseWheel(int, int direction, int, int) {
     } else {
       rotateCamera(-Z_AXIS_ROTATION_INCREMENT, 0.0f, 0.0f, 1.0f);
     }
-
-    glutPostRedisplay();
     return;
   }
 }
 
 void mouse(int button, int state, int windowX, int windowY) {
-  // Dont handle other mouse events besides left click
+  // Don't handle other mouse events besides left click
   if (button != GLUT_LEFT_BUTTON) {
     return;
   }
@@ -53,7 +49,7 @@ void mouse(int button, int state, int windowX, int windowY) {
       modelviewMatricesMap[currentQuestionID];
   leftButtonHeldDown = (state == GLUT_DOWN);
 
-  // Handle left click for each question type seperately
+  // Handle left click for each question type separately
   switch (currentQuestionID) {
   case BEZIER_SPLINES_QUESTION_ID: {
     // Handle point creation
@@ -200,8 +196,6 @@ void motion(int windowX, int windowY) {
       double yTranslation = windowY - previousMouseWindowY;
       moveCamera(xTranslation, yTranslation, 0.0f);
     }
-
-    glutPostRedisplay();
     return;
   }
 
@@ -251,8 +245,6 @@ void motion(int windowX, int windowY) {
         rotateCamera(angle, axisX, axisY, 0.0f);
       }
     }
-
-    glutPostRedisplay();
     return;
   }
 

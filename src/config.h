@@ -49,14 +49,6 @@ inline constexpr int Z_AXIS_ROTATION_INCREMENT = 10;
 
 inline constexpr int MOUSE_DRAG_SENSITIVITY = 5;
 
-inline constexpr double HORIZONTAL_TEXT_BOX_MARGIN = 40.0;
-inline constexpr double VERTICAL_TEXT_BOX_MARGIN = 25.0;
-inline constexpr double DEFAULT_FONT_SIZE = 18.0;
-inline constexpr double DEFAULT_TEXT_RED_CHANNEL_VALUE = 0.0;
-inline constexpr double DEFAULT_TEXT_GREEN_CHANNEL_VALUE = 0.0;
-inline constexpr double DEFAULT_TEXT_BLUE_CHANNEL_VALUE = 0.0;
-inline constexpr double DEFAULT_TEXT_ALPHA_CHANNEL_VALUE = 0.0;
-
 inline constexpr int BEZIER_SPLINES_CURVE_DEGREE = 3;
 inline constexpr int BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS = 2;
 inline constexpr int BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT = 100;
@@ -72,7 +64,6 @@ inline constexpr int BEZIER_PLANE_DEGREE_OF_V_PARAMETER = 3;
 inline constexpr int BEZIER_PLANE_WIDTH_POINTS = 50;
 inline constexpr int BEZIER_PLANE_HEIGHT_POINTS = 50;
 
-extern const std::array<GLfloat, 16> identityMatrixGLfloat;
 extern const std::array<GLdouble, 16> identityMatrixGLdouble;
 
 extern std::map<int, std::array<GLdouble, 16>> modelviewMatricesMap;
@@ -114,13 +105,6 @@ extern std::vector<std::array<GLfloat, 3>> bezierPlaneControlPoints;
 extern std::vector<std::array<GLfloat, 3>> bezierPlaneCurvePoints;
 
 // clang-format off
-inline constexpr std::array<GLfloat, 16> identityMatrixGLfloat = {
-	1.0, 0.0, 0.0, 0.0,
-	0.0, 1.0, 0.0, 0.0,
-	0.0, 0.0, 1.0, 0.0,
-	0.0, 0.0, 0.0, 1.0
-};
-
 inline constexpr std::array<GLdouble, 16> identityMatrixGLdouble = {
 	1.0, 0.0, 0.0, 0.0,
 	0.0, 1.0, 0.0, 0.0,

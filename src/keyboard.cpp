@@ -13,8 +13,6 @@ void keyboard(unsigned char key, int windowX, int windowY) {
     previousMouseWindowY = windowY;
     modelviewOldMatricesMap[currentQuestionID] =
         modelviewMatricesMap[currentQuestionID];
-
-    glutPostRedisplay();
   }
 }
 
@@ -28,8 +26,6 @@ void keyboardUp(unsigned char key, int windowX, int windowY) {
     previousMouseWindowY = windowY;
     modelviewOldMatricesMap[currentQuestionID] =
         modelviewMatricesMap[currentQuestionID];
-
-    glutPostRedisplay();
   }
 }
 
@@ -83,12 +79,10 @@ void special(int key, int windowX, int windowY) {
         break;
       }
     }
-
-    glutPostRedisplay();
     return;
   }
 
-  // Handle CTRL modier: Rotations
+  // Handle CTRL modifier: Rotations
   if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
       GLUT_ACTIVE_CTRL) {
     if (zButtonHeldDown) {
@@ -120,8 +114,6 @@ void special(int key, int windowX, int windowY) {
         break;
       }
     }
-
-    glutPostRedisplay();
     return;
   }
 }

@@ -3,7 +3,6 @@
 #include "mathUtils.h"
 #include <GL/freeglut.h>
 #include <array>
-#include <cmath>
 #include <vector>
 
 void calculateBezierSplinesCurvePoints() {
