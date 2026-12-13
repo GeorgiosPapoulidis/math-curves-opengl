@@ -20,7 +20,7 @@ void display() {
     bSplinesPaint();
     break;
   case BEZIER_SURFACE_QUESTION_ID:
-    bezierPlanePaint();
+    bezierSurfacePaint();
     break;
   default:
     std::cout << "Option selected is invalid" << std::endl;
@@ -134,7 +134,7 @@ void menuHandler(int menuOption) {
       calculateBSplinesCurvePoints();
       break;
     case BEZIER_SURFACE_QUESTION_ID:
-      randomizeVectorValues(bezierPlaneControlPoints,
+      randomizeVectorValues(bezierSurfaceControlPoints,
           (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1) *
               (BEZIER_SURFACE_DEGREE_OF_V_PARAMETER + 1),
           3);
@@ -143,18 +143,18 @@ void menuHandler(int menuOption) {
       float width = static_cast<float>(viewport[2]);
       float height = static_cast<float>(viewport[3]);
       float minDim = std::min(width, height);
-      bezierPlaneControlPoints[0] = {
+      bezierSurfaceControlPoints[0] = {
           -1.5f / 5 * width, -1.5f / 5 * height, 1.5f / 5 * minDim};
-      bezierPlaneControlPoints[BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
+      bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
           -1.5f / 5 * width, -1.5f / 5 * height, -1.5f / 5 * minDim};
-      bezierPlaneControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
+      bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
                                (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1)] = {
           1.5f / 5 * width, -1.5f / 5 * height, 1.5f / 5 * minDim};
-      bezierPlaneControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
+      bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
                                    (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1) +
                                BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
           1.5f / 5 * width, -1.5f / 5 * height, -1.5f / 5 * minDim};
-      calculateBezierPlaneCurvePoints();
+      calculateBezierSurfaceCurvePoints();
       break;
     }
     break;
@@ -208,8 +208,8 @@ void menuHandler(int menuOption) {
   case TOGGLE_LINE_POINTS_VISUALIZATION_MENU_OPTION:
     displayCurvesAsLines = !displayCurvesAsLines;
     break;
-  case TOGGLE_PLANE_POINTS_VISUALIZATION_MENU_OPTION:
-    displayPlaneAsSurface = !displayPlaneAsSurface;
+  case TOGGLE_SURFACE_POINTS_VISUALIZATION_MENU_OPTION:
+    displaySurfaceAsSurface = !displaySurfaceAsSurface;
     break;
   case PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION:
     std::cout << "Click one of the first 4 menu options to change the question "
@@ -254,8 +254,8 @@ void menuHandler(int menuOption) {
               << std::endl;
     break;
   case RELOAD_DEFAULT_POINTS_MENU_OPTION:
-    bezierPlaneControlPoints = getBezierPlaneControlPointsDefaultPoints();
-    calculateBezierPlaneCurvePoints();
+    bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
+    calculateBezierSurfaceCurvePoints();
     break;
   }
   glutPostRedisplay();
@@ -285,8 +285,8 @@ void createMenus() {
     rightClickMenuIDsMap[questionID] = defaultMenuID;
   }
 
-  // 16 point bezier plane menu
-  int bicubicPlaneMenuID = glutCreateMenu(menuHandler);
+  // 16 point bezier surface menu
+  int bicubicSurfaceMenuID = glutCreateMenu(menuHandler);
   glutAddMenuEntry("2 Cubic B Splines", B_SPLINES_MENU_OPTION);
   glutAddMenuEntry("6th Degree Bezier Curve", CLOSED_BEZIER_CURVE_MENU_OPTION);
   glutAddMenuEntry("2 Cubic Bezier Splines", BEZIER_SPLINES_MENU_OPTION);
@@ -296,13 +296,13 @@ void createMenus() {
   glutAddMenuEntry("Select Random Points", RANDOM_POINTS_MENU_OPTION);
   glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION);
   glutAddMenuEntry("Toggle Surface Visualization",
-      TOGGLE_PLANE_POINTS_VISUALIZATION_MENU_OPTION);
+      TOGGLE_SURFACE_POINTS_VISUALIZATION_MENU_OPTION);
   glutAddMenuEntry(
       "Print Tooltip To Console", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION);
 
   std::vector<int> group2RightClickMenuQuestions = {BEZIER_SURFACE_QUESTION_ID};
   for (int questionID : group2RightClickMenuQuestions) {
-    rightClickMenuIDsMap[questionID] = bicubicPlaneMenuID;
+    rightClickMenuIDsMap[questionID] = bicubicSurfaceMenuID;
   }
 
   glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
@@ -343,8 +343,8 @@ int main(int argc, char **argv) {
   windowResized(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT);
 
   initModelviewMatrices();
-  bezierPlaneControlPoints = getBezierPlaneControlPointsDefaultPoints();
-  calculateBezierPlaneCurvePoints();
+  bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
+  calculateBezierSurfaceCurvePoints();
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();

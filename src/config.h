@@ -24,7 +24,7 @@ inline constexpr int INITIAL_WINDOW_HEIGHT = 800;
 inline constexpr int MAXIMUM_POINT_DISTANCE = 20;
 
 inline constexpr bool DEFAULT_DISPLAY_CURVES_AS_LINES = false;
-inline constexpr bool DEFAULT_DISPLAY_PLANE_AS_SURFACE = false;
+inline constexpr bool DEFAULT_DISPLAY_SURFACE_AS_SURFACE = false;
 
 inline constexpr int BEZIER_SPLINES_MENU_OPTION = 0;
 inline constexpr int CLOSED_BEZIER_CURVE_MENU_OPTION = 1;
@@ -37,7 +37,7 @@ inline constexpr int TOGGLE_LINE_POINTS_VISUALIZATION_MENU_OPTION = 7;
 inline constexpr int PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION = 8;
 inline constexpr int RELOAD_DEFAULT_POINTS_MENU_OPTION = 9;
 inline constexpr int RANDOM_2D_POINTS_MENU_OPTION = 10;
-inline constexpr int TOGGLE_PLANE_POINTS_VISUALIZATION_MENU_OPTION = 11;
+inline constexpr int TOGGLE_SURFACE_POINTS_VISUALIZATION_MENU_OPTION = 11;
 
 inline constexpr int X_AXIS_MOVEMENT_INCREMENT = 10;
 inline constexpr int Y_AXIS_MOVEMENT_INCREMENT = 10;
@@ -84,7 +84,7 @@ extern int keyboardModifiers;
 extern int previousMouseWindowX, previousMouseWindowY;
 
 extern bool displayCurvesAsLines;
-extern bool displayPlaneAsSurface;
+extern bool displaySurfaceAsSurface;
 
 extern int bezierSplinesSelectedPoint;
 extern bool bezierSplinesCreatingNewPoint;
@@ -101,8 +101,8 @@ extern bool bSplinesCreatingNewPoint;
 extern std::vector<std::array<GLfloat, 3>> bSplinesControlPoints;
 extern std::vector<std::array<GLfloat, 3>> bSplinesCurvePoints;
 
-extern std::vector<std::array<GLfloat, 3>> bezierPlaneControlPoints;
-extern std::vector<std::array<GLfloat, 3>> bezierPlaneCurvePoints;
+extern std::vector<std::array<GLfloat, 3>> bezierSurfaceControlPoints;
+extern std::vector<std::array<GLfloat, 3>> bezierSurfaceCurvePoints;
 
 // clang-format off
 inline constexpr std::array<GLdouble, 16> identityMatrixGLdouble = {

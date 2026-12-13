@@ -24,7 +24,7 @@ int previousMouseWindowX = -1;
 int previousMouseWindowY = -1;
 
 bool displayCurvesAsLines = DEFAULT_DISPLAY_CURVES_AS_LINES;
-bool displayPlaneAsSurface = DEFAULT_DISPLAY_PLANE_AS_SURFACE;
+bool displaySurfaceAsSurface = DEFAULT_DISPLAY_SURFACE_AS_SURFACE;
 
 int bezierSplinesSelectedPoint = -1;
 bool bezierSplinesCreatingNewPoint = false;
@@ -41,5 +41,5 @@ bool bSplinesCreatingNewPoint = false;
 std::vector<std::array<GLfloat, 3>> bSplinesControlPoints;
 std::vector<std::array<GLfloat, 3>> bSplinesCurvePoints;
 
-std::vector<std::array<GLfloat, 3>> bezierPlaneControlPoints;
-std::vector<std::array<GLfloat, 3>> bezierPlaneCurvePoints;
+std::vector<std::array<GLfloat, 3>> bezierSurfaceControlPoints;
+std::vector<std::array<GLfloat, 3>> bezierSurfaceCurvePoints;

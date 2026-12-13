@@ -154,7 +154,7 @@ void bSplinesPaint() {
   }
 }
 
-void bezierPlanePaint() {
+void bezierSurfacePaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
   glLoadMatrixd(modelviewMatricesMap[currentQuestionID].data());
@@ -176,9 +176,9 @@ void bezierPlanePaint() {
 
   glBegin(GL_POINTS);
   for (int index : corners) {
-    glVertex3f(bezierPlaneControlPoints.at(index)[0],
-        bezierPlaneControlPoints.at(index)[1],
-        bezierPlaneControlPoints.at(index)[2]);
+    glVertex3f(bezierSurfaceControlPoints.at(index)[0],
+        bezierSurfaceControlPoints.at(index)[1],
+        bezierSurfaceControlPoints.at(index)[2]);
   }
   glEnd();
 
@@ -187,19 +187,19 @@ void bezierPlanePaint() {
   glColor3f(1.0f, 0.0f, 0.0f);
   glBegin(GL_POINTS);
 
-  for (std::size_t i = 0; i < bezierPlaneControlPoints.size(); ++i) {
+  for (std::size_t i = 0; i < bezierSurfaceControlPoints.size(); ++i) {
     if (std::find(std::begin(corners), std::end(corners), i) !=
         std::end(corners)) {
       continue;
     }
-    glVertex3f(bezierPlaneControlPoints.at(i)[0],
-        bezierPlaneControlPoints.at(i)[1], bezierPlaneControlPoints.at(i)[2]);
+    glVertex3f(bezierSurfaceControlPoints.at(i)[0],
+        bezierSurfaceControlPoints.at(i)[1], bezierSurfaceControlPoints.at(i)[2]);
   }
   glEnd();
 
-  // Print plane
+  // Print surface
 
-  if (displayPlaneAsSurface) {
+  if (displaySurfaceAsSurface) {
     glBegin(GL_QUADS);
     for (int j = 0; j < BEZIER_SURFACE_HEIGHT_POINTS - 1; j++) {
       for (int i = 0; i < BEZIER_SURFACE_WIDTH_POINTS - 1; i++) {
@@ -210,13 +210,13 @@ void bezierPlanePaint() {
         int quadPointIndex4 = (j + 1) * BEZIER_SURFACE_WIDTH_POINTS + i;
 
         const std::array<GLfloat, 3> &p0 =
-            bezierPlaneCurvePoints[quadPointIndex1];
+            bezierSurfaceCurvePoints[quadPointIndex1];
         const std::array<GLfloat, 3> &p1 =
-            bezierPlaneCurvePoints[quadPointIndex2];
+            bezierSurfaceCurvePoints[quadPointIndex2];
         const std::array<GLfloat, 3> &p2 =
-            bezierPlaneCurvePoints[quadPointIndex3];
+            bezierSurfaceCurvePoints[quadPointIndex3];
         const std::array<GLfloat, 3> &p3 =
-            bezierPlaneCurvePoints[quadPointIndex4];
+            bezierSurfaceCurvePoints[quadPointIndex4];
 
         applyBrightColor(p0);
         glVertex3f(p0[0], p0[1], p0[2]);
@@ -232,7 +232,7 @@ void bezierPlanePaint() {
   } else {
     glPointSize(2.0f);
     glBegin(GL_POINTS);
-    for (const std::array<GLfloat, 3> &p : bezierPlaneCurvePoints) {
+    for (const std::array<GLfloat, 3> &p : bezierSurfaceCurvePoints) {
       applyBrightColor(p);
       glVertex3f(p[0], p[1], p[2]);
     }

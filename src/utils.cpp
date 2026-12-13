@@ -165,7 +165,7 @@ void applyBrightColor(const std::array<GLfloat, 3> &point) {
   glColor3f(red, green, blue);
 }
 
-std::vector<std::array<GLfloat, 3>> getBezierPlaneControlPointsDefaultPoints() {
+std::vector<std::array<GLfloat, 3>> getBezierSurfaceControlPointsDefaultPoints() {
   GLint viewport[4];
   glGetIntegerv(GL_VIEWPORT, viewport);
   float width = static_cast<float>(viewport[2]);

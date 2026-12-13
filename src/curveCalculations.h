@@ -6,4 +6,4 @@ void calculateClosedBezierCurveCurvePoints();
 
 void calculateBSplinesCurvePoints();
 
-void calculateBezierPlaneCurvePoints();
+void calculateBezierSurfaceCurvePoints();

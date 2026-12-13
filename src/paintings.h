@@ -9,4 +9,4 @@ void closedBezierCurvePaint();
 
 void bSplinesPaint();
 
-void bezierPlanePaint();
+void bezierSurfacePaint();
