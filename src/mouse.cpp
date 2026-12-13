@@ -7,7 +7,8 @@
 
 void mouseWheel(int wheel, int direction, int windowX, int windowY) {
   // Handle Z axis Translations with mouse wheel
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) == GLUT_ACTIVE_SHIFT) {
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
+      GLUT_ACTIVE_SHIFT) {
     if (direction > 0) {
       moveCamera(0.0f, 0.0f, -Z_AXIS_MOVEMENT_INCREMENT);
     } else {
@@ -19,7 +20,8 @@ void mouseWheel(int wheel, int direction, int windowX, int windowY) {
   }
 
   // Handle Z axis Rotations with mouse wheel
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) == GLUT_ACTIVE_CTRL) {
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
+      GLUT_ACTIVE_CTRL) {
     if (direction > 0) {
       rotateCamera(Z_AXIS_ROTATION_INCREMENT, 0.0f, 0.0f, 1.0f);
     } else {
@@ -38,7 +40,8 @@ void mouse(int button, int state, int windowX, int windowY) {
   }
 
   // Modifiers are handled by motion func
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) == (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) {
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
+      (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) {
     return;
   }
 
@@ -179,11 +182,12 @@ void motion(int windowX, int windowY) {
   if (!leftButtonHeldDown) {
     return;
   }
-  
+
   windowY = getViewport()[3] - windowY;
 
   // Handle Translations with mouse
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) == GLUT_ACTIVE_SHIFT) {
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
+      GLUT_ACTIVE_SHIFT) {
     glMatrixMode(GL_MODELVIEW);
     modelviewMatricesMap[currentQuestionID] =
         modelviewOldMatricesMap[currentQuestionID];
@@ -202,7 +206,8 @@ void motion(int windowX, int windowY) {
   }
 
   // Handle Rotations with mouse
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) == GLUT_ACTIVE_CTRL) {
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
+      GLUT_ACTIVE_CTRL) {
     glMatrixMode(GL_MODELVIEW);
     modelviewMatricesMap[currentQuestionID] =
         modelviewOldMatricesMap[currentQuestionID];
@@ -258,32 +263,32 @@ void motion(int windowX, int windowY) {
       if (bezierSplinesSelectedPoint > -1) {
         GLdouble worldPointX, worldPointY, worldPointZ;
         GLdouble dummyX, dummyY, targetWindowZ;
-  
+
         gluProject(bezierSplinesControlPoints[bezierSplinesSelectedPoint][0],
             bezierSplinesControlPoints[bezierSplinesSelectedPoint][1],
             bezierSplinesControlPoints[bezierSplinesSelectedPoint][2],
             modelviewMatricesMap[currentQuestionID].data(),
-            getProjectionMatrix().data(), getViewport().data(), &dummyX, &dummyY,
-            &targetWindowZ);
-  
+            getProjectionMatrix().data(), getViewport().data(), &dummyX,
+            &dummyY, &targetWindowZ);
+
         gluUnProject(windowX, windowY, targetWindowZ,
             modelviewMatricesMap[currentQuestionID].data(),
             getProjectionMatrix().data(), getViewport().data(), &worldPointX,
             &worldPointY, &worldPointZ);
-  
+
         bezierSplinesControlPoints[bezierSplinesSelectedPoint] =
-            std::array<GLfloat, 3>{
-                (GLfloat)worldPointX, (GLfloat)worldPointY, (GLfloat)worldPointZ};
-  
+            std::array<GLfloat, 3>{(GLfloat)worldPointX, (GLfloat)worldPointY,
+                (GLfloat)worldPointZ};
+
         int connectionPointIndex = -1;
         int totalControlPoints = BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS *
                                      BEZIER_SPLINES_CURVE_DEGREE +
                                  1;
         int pointToEditIndex = -1;
         int pointUsedForEditIndex = -1;
-  
-        // Checking if the selected point is a connection point, the one before or
-        // after it
+
+        // Checking if the selected point is a connection point, the one before
+        // or after it
         if (bezierSplinesSelectedPoint % BEZIER_SPLINES_CURVE_DEGREE == 0) {
           connectionPointIndex = bezierSplinesSelectedPoint;
           pointToEditIndex = connectionPointIndex + 1;
@@ -301,12 +306,12 @@ void motion(int windowX, int windowY) {
           pointToEditIndex = connectionPointIndex - 1;
           pointUsedForEditIndex = connectionPointIndex + 1;
         }
-  
+
         if (connectionPointIndex == 0 ||
             connectionPointIndex == totalControlPoints - 1) {
           connectionPointIndex = -1;
         }
-  
+
         if (connectionPointIndex != -1) {
           std::array<GLfloat, 3> &pointToEdit =
               bezierSplinesControlPoints[pointToEditIndex];
@@ -314,12 +319,12 @@ void motion(int windowX, int windowY) {
               bezierSplinesControlPoints[connectionPointIndex];
           const std::array<GLfloat, 3> &pointUsedForEdit =
               bezierSplinesControlPoints[pointUsedForEditIndex];
-  
+
           pointToEdit[0] = 2.0f * connectionPoint[0] - pointUsedForEdit[0];
           pointToEdit[1] = 2.0f * connectionPoint[1] - pointUsedForEdit[1];
           pointToEdit[2] = 2.0f * connectionPoint[2] - pointUsedForEdit[2];
         }
-  
+
         calculateBezierSplinesCurvePoints();
       }
       break;
@@ -328,20 +333,20 @@ void motion(int windowX, int windowY) {
       if (closedBezierCurveSelectedPoint > -1) {
         GLdouble worldPointX, worldPointY, worldPointZ;
         GLdouble dummyX, dummyY, targetWindowZ;
-  
+
         gluProject(
             closedBezierCurveControlPoints[closedBezierCurveSelectedPoint][0],
             closedBezierCurveControlPoints[closedBezierCurveSelectedPoint][1],
             closedBezierCurveControlPoints[closedBezierCurveSelectedPoint][2],
             modelviewMatricesMap[currentQuestionID].data(),
-            getProjectionMatrix().data(), getViewport().data(), &dummyX, &dummyY,
-            &targetWindowZ);
-  
+            getProjectionMatrix().data(), getViewport().data(), &dummyX,
+            &dummyY, &targetWindowZ);
+
         gluUnProject(windowX, windowY, targetWindowZ,
             modelviewMatricesMap[currentQuestionID].data(),
             getProjectionMatrix().data(), getViewport().data(), &worldPointX,
             &worldPointY, &worldPointZ);
-  
+
         if (closedBezierCurveSelectedPoint == 0 ||
             closedBezierCurveSelectedPoint ==
                 CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE) {
@@ -363,19 +368,19 @@ void motion(int windowX, int windowY) {
       if (bSplinesSelectedPoint > -1) {
         GLdouble worldPointX, worldPointY, worldPointZ;
         GLdouble dummyX, dummyY, targetWindowZ;
-  
+
         gluProject(bSplinesControlPoints[bSplinesSelectedPoint][0],
             bSplinesControlPoints[bSplinesSelectedPoint][1],
             bSplinesControlPoints[bSplinesSelectedPoint][2],
             modelviewMatricesMap[currentQuestionID].data(),
-            getProjectionMatrix().data(), getViewport().data(), &dummyX, &dummyY,
-            &targetWindowZ);
-  
+            getProjectionMatrix().data(), getViewport().data(), &dummyX,
+            &dummyY, &targetWindowZ);
+
         gluUnProject(windowX, windowY, targetWindowZ,
             modelviewMatricesMap[currentQuestionID].data(),
             getProjectionMatrix().data(), getViewport().data(), &worldPointX,
             &worldPointY, &worldPointZ);
-  
+
         bSplinesControlPoints[bSplinesSelectedPoint] = std::array<GLfloat, 3>{
             (GLfloat)worldPointX, (GLfloat)worldPointY, (GLfloat)worldPointZ};
         calculateBSplinesCurvePoints();
