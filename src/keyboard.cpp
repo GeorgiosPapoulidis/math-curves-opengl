@@ -7,6 +7,11 @@ void keyboard(unsigned char key, int windowX, int windowY) {
   // Handle all modified Z key presses. Different languages are not handled
   if (key == 'z' || key == 'Z' || key == ('Z' & 0x1F) || key == ('z' & 0x1F)) {
     zButtonHeldDown = true;
+    windowY = getViewport()[3] - windowY;
+    previousMouseWindowX = windowX;
+    previousMouseWindowY = windowY;
+    modelviewOldMatricesMap[currentQuestionID] = 
+	modelviewMatricesMap[currentQuestionID];
     glutPostRedisplay();
   }
 }
@@ -15,6 +20,11 @@ void keyboardUp(unsigned char key, int windowX, int windowY) {
   // Handle all modified Z key presses. Different languages are not handled
   if (key == 'z' || key == 'Z' || key == ('Z' & 0x1F) || key == ('z' & 0x1F)) {
     zButtonHeldDown = false;
+    windowY = getViewport()[3] - windowY;
+    previousMouseWindowX = windowX;
+    previousMouseWindowY = windowY;
+    modelviewOldMatricesMap[currentQuestionID] = 
+	modelviewMatricesMap[currentQuestionID];
     glutPostRedisplay();
   }
 }

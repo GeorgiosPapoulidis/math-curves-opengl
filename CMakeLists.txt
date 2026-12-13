@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(FreeGLUTCustomDemo)
 
-set(BINARY_NAME custom-demo)
+set(BINARY_NAME math-curves)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -26,10 +26,10 @@ add_executable(${BINARY_NAME}
     src/utils.cpp
 )
 
-target_link_libraries(custom-demo ${OPENGL_LIBRARIES} ${GLUT_LIBRARIES})
+target_link_libraries(math-curves ${OPENGL_LIBRARIES} ${GLUT_LIBRARIES})
 
 add_custom_target(run
     COMMAND ./${BINARY_NAME}
-    DEPENDS custom-demo
+    DEPENDS math-curves
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
