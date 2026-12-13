@@ -97,18 +97,18 @@ void calculateBSplinesCurvePoints() {
 
 void calculateBezierPlaneCurvePoints() {
   bezierPlaneCurvePoints.clear();
-  int totalPoints = BEZIER_PLANE_WIDTH_POINTS * BEZIER_PLANE_HEIGHT_POINTS;
+  int totalPoints = BEZIER_SURFACE_WIDTH_POINTS * BEZIER_SURFACE_HEIGHT_POINTS;
   bezierPlaneCurvePoints.reserve(totalPoints);
 
-  for (int j = 0; j < BEZIER_PLANE_HEIGHT_POINTS; j++) {
-    GLfloat v = (GLfloat)j / (GLfloat)(BEZIER_PLANE_HEIGHT_POINTS - 1);
+  for (int j = 0; j < BEZIER_SURFACE_HEIGHT_POINTS; j++) {
+    GLfloat v = (GLfloat)j / (GLfloat)(BEZIER_SURFACE_HEIGHT_POINTS - 1);
 
-    for (int i = 0; i < BEZIER_PLANE_WIDTH_POINTS; i++) {
-      GLfloat u = (GLfloat)i / (GLfloat)(BEZIER_PLANE_WIDTH_POINTS - 1);
+    for (int i = 0; i < BEZIER_SURFACE_WIDTH_POINTS; i++) {
+      GLfloat u = (GLfloat)i / (GLfloat)(BEZIER_SURFACE_WIDTH_POINTS - 1);
 
       std::array<GLfloat, 3> surfacePoint =
-          evaluateBezierSurface3D(u, v, BEZIER_PLANE_DEGREE_OF_U_PARAMETER,
-              BEZIER_PLANE_DEGREE_OF_V_PARAMETER, bezierPlaneControlPoints);
+          evaluateBezierSurface3D(u, v, BEZIER_SURFACE_DEGREE_OF_U_PARAMETER,
+              BEZIER_SURFACE_DEGREE_OF_V_PARAMETER, bezierPlaneControlPoints);
 
       bezierPlaneCurvePoints.push_back(surfacePoint);
     }

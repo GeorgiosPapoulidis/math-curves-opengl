@@ -161,7 +161,7 @@ void mouse(int button, int state, int windowX, int windowY) {
     }
     break;
   }
-  case BEZIER_PLANE_QUESTION_ID: {
+  case BEZIER_SURFACE_QUESTION_ID: {
     // No regular user input is handled in this question
     break;
   }
@@ -378,7 +378,7 @@ void motion(int windowX, int windowY) {
         calculateBSplinesCurvePoints();
       }
       break;
-    case BEZIER_PLANE_QUESTION_ID:
+    case BEZIER_SURFACE_QUESTION_ID:
       // No user edits for this question
       break;
     default:

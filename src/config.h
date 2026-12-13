@@ -8,14 +8,14 @@
 inline constexpr int BEZIER_SPLINES_QUESTION_ID = 0;
 inline constexpr int CLOSED_BEZIER_CURVE_QUESTION_ID = 1;
 inline constexpr int B_SPLINES_QUESTION_ID = 2;
-inline constexpr int BEZIER_PLANE_QUESTION_ID = 3;
+inline constexpr int BEZIER_SURFACE_QUESTION_ID = 3;
 inline constexpr int INITIAL_PROJECT_QUESTION = B_SPLINES_QUESTION_ID;
 // IMPORTANT! KEEP THE VECTOR BELOW UPDATED
 inline const std::vector<int> allQuestionIDs = {
     BEZIER_SPLINES_QUESTION_ID,
     CLOSED_BEZIER_CURVE_QUESTION_ID,
     B_SPLINES_QUESTION_ID,
-    BEZIER_PLANE_QUESTION_ID,
+    BEZIER_SURFACE_QUESTION_ID,
 };
 
 inline constexpr int INITIAL_WINDOW_WIDTH = 800;
@@ -29,7 +29,7 @@ inline constexpr bool DEFAULT_DISPLAY_PLANE_AS_SURFACE = false;
 inline constexpr int BEZIER_SPLINES_MENU_OPTION = 0;
 inline constexpr int CLOSED_BEZIER_CURVE_MENU_OPTION = 1;
 inline constexpr int B_SPLINES_MENU_OPTION = 2;
-inline constexpr int BEZIER_PLANE_MENU_OPTION = 3;
+inline constexpr int BEZIER_SURFACE_MENU_OPTION = 3;
 inline constexpr int CLEAR_POINTS_MENU_OPTION = 4;
 inline constexpr int RANDOM_POINTS_MENU_OPTION = 5;
 inline constexpr int RESET_CAMERA_MENU_OPTION = 6;
@@ -59,10 +59,10 @@ inline constexpr int CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE = 700;
 inline constexpr int B_SPLINES_NUMBER_OF_SPLINE_SEGMENTS = 2;
 inline constexpr int B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT = 100;
 
-inline constexpr int BEZIER_PLANE_DEGREE_OF_U_PARAMETER = 3;
-inline constexpr int BEZIER_PLANE_DEGREE_OF_V_PARAMETER = 3;
-inline constexpr int BEZIER_PLANE_WIDTH_POINTS = 50;
-inline constexpr int BEZIER_PLANE_HEIGHT_POINTS = 50;
+inline constexpr int BEZIER_SURFACE_DEGREE_OF_U_PARAMETER = 3;
+inline constexpr int BEZIER_SURFACE_DEGREE_OF_V_PARAMETER = 3;
+inline constexpr int BEZIER_SURFACE_WIDTH_POINTS = 50;
+inline constexpr int BEZIER_SURFACE_HEIGHT_POINTS = 50;
 
 extern const std::array<GLdouble, 16> identityMatrixGLdouble;
 

@@ -164,12 +164,12 @@ void bezierPlanePaint() {
   glColor3f(1.0f, 0.0f, 1.0f);
 
   int cornerTopLeft = 0;
-  int cornerTopRight = BEZIER_PLANE_DEGREE_OF_U_PARAMETER;
-  int cornerBottomLeft = BEZIER_PLANE_DEGREE_OF_V_PARAMETER *
-                         (BEZIER_PLANE_DEGREE_OF_U_PARAMETER + 1);
-  int cornerBottomRight = BEZIER_PLANE_DEGREE_OF_V_PARAMETER *
-                              (BEZIER_PLANE_DEGREE_OF_U_PARAMETER + 1) +
-                          BEZIER_PLANE_DEGREE_OF_U_PARAMETER;
+  int cornerTopRight = BEZIER_SURFACE_DEGREE_OF_U_PARAMETER;
+  int cornerBottomLeft = BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
+                         (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1);
+  int cornerBottomRight = BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
+                              (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1) +
+                          BEZIER_SURFACE_DEGREE_OF_U_PARAMETER;
 
   int corners[4] = {
       cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight};
@@ -201,13 +201,13 @@ void bezierPlanePaint() {
 
   if (displayPlaneAsSurface) {
     glBegin(GL_QUADS);
-    for (int j = 0; j < BEZIER_PLANE_HEIGHT_POINTS - 1; j++) {
-      for (int i = 0; i < BEZIER_PLANE_WIDTH_POINTS - 1; i++) {
+    for (int j = 0; j < BEZIER_SURFACE_HEIGHT_POINTS - 1; j++) {
+      for (int i = 0; i < BEZIER_SURFACE_WIDTH_POINTS - 1; i++) {
         // Calculate indices for the 4 neighbouring Quad points
-        int quadPointIndex1 = j * BEZIER_PLANE_WIDTH_POINTS + i;
-        int quadPointIndex2 = j * BEZIER_PLANE_WIDTH_POINTS + (i + 1);
-        int quadPointIndex3 = (j + 1) * BEZIER_PLANE_WIDTH_POINTS + (i + 1);
-        int quadPointIndex4 = (j + 1) * BEZIER_PLANE_WIDTH_POINTS + i;
+        int quadPointIndex1 = j * BEZIER_SURFACE_WIDTH_POINTS + i;
+        int quadPointIndex2 = j * BEZIER_SURFACE_WIDTH_POINTS + (i + 1);
+        int quadPointIndex3 = (j + 1) * BEZIER_SURFACE_WIDTH_POINTS + (i + 1);
+        int quadPointIndex4 = (j + 1) * BEZIER_SURFACE_WIDTH_POINTS + i;
 
         const std::array<GLfloat, 3> &p0 =
             bezierPlaneCurvePoints[quadPointIndex1];
