@@ -7,11 +7,13 @@ void keyboard(unsigned char key, int windowX, int windowY) {
   // Handle all modified Z key presses. Different languages are not handled
   if ((key & 0x7F) == 'z' || (key & 0x7F) == 'Z' || (key & 0x7F) == 26) {
     zButtonHeldDown = true;
+  
     windowY = getViewport()[3] - windowY;
     previousMouseWindowX = windowX;
     previousMouseWindowY = windowY;
     modelviewOldMatricesMap[currentQuestionID] = 
 	modelviewMatricesMap[currentQuestionID];
+  
     glutPostRedisplay();
   }
 }
@@ -20,55 +22,41 @@ void keyboardUp(unsigned char key, int windowX, int windowY) {
   // Handle all modified Z key presses. Different languages are not handled
   if ((key & 0x7F) == 'z' || (key & 0x7F) == 'Z' || (key & 0x7F) == 26) {
     zButtonHeldDown = false;
+  
     windowY = getViewport()[3] - windowY;
     previousMouseWindowX = windowX;
     previousMouseWindowY = windowY;
     modelviewOldMatricesMap[currentQuestionID] = 
 	modelviewMatricesMap[currentQuestionID];
+  
     glutPostRedisplay();
   }
 }
 
 void special(int key, int windowX, int windowY) {
-  if (key == GLUT_KEY_CTRL_L || key == GLUT_KEY_CTRL_R) {
+    // Update keyboard modifiers the moment a handled modifier key is pressed
+    if (key == GLUT_KEY_CTRL_L || key == GLUT_KEY_CTRL_R) {
         keyboardModifiers |= GLUT_ACTIVE_CTRL;
-        windowY = getViewport()[3] - windowY;
+        
+	windowY = getViewport()[3] - windowY;
         previousMouseWindowX = windowX;
         previousMouseWindowY = windowY;
         modelviewOldMatricesMap[currentQuestionID] = 
-	    modelviewMatricesMap[currentQuestionID];
+            modelviewMatricesMap[currentQuestionID];
+	return;
     } else if (key == GLUT_KEY_SHIFT_L || key == GLUT_KEY_SHIFT_R) {
         keyboardModifiers |= GLUT_ACTIVE_SHIFT;
-        windowY = getViewport()[3] - windowY;
+        
+	windowY = getViewport()[3] - windowY;
         previousMouseWindowX = windowX;
         previousMouseWindowY = windowY;
         modelviewOldMatricesMap[currentQuestionID] = 
-	    modelviewMatricesMap[currentQuestionID];
-    } else if (key == GLUT_KEY_ALT_L || key == GLUT_KEY_ALT_R) {
-        keyboardModifiers |= GLUT_ACTIVE_ALT;
-        windowY = getViewport()[3] - windowY;
-        previousMouseWindowX = windowX;
-        previousMouseWindowY = windowY;
-        modelviewOldMatricesMap[currentQuestionID] = 
-	    modelviewMatricesMap[currentQuestionID];
+            modelviewMatricesMap[currentQuestionID];
+    	return;
     }
-  
-  // Deny any action when both modifiers are active
-  if ((glutGetModifiers() & GLUT_ACTIVE_SHIFT) &&
-      (glutGetModifiers() & GLUT_ACTIVE_CTRL)) {
-    glutPostRedisplay();
-    return;
-  }
-
-  // Ignore modifiers that are not handled
-  if (!(glutGetModifiers() & GLUT_ACTIVE_SHIFT) &&
-      !(glutGetModifiers() & GLUT_ACTIVE_CTRL)) {
-    glutPostRedisplay();
-    return;
-  }
 
   // Handle SHIFT modifier: Translations
-  if (glutGetModifiers() & GLUT_ACTIVE_SHIFT) {
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) == GLUT_ACTIVE_SHIFT) {
     if (zButtonHeldDown) {
       switch (key) {
       case GLUT_KEY_UP:
@@ -94,12 +82,13 @@ void special(int key, int windowX, int windowY) {
         break;
       }
     }
+
     glutPostRedisplay();
     return;
   }
 
   // Handle CTRL modier: Rotations
-  if (glutGetModifiers() & GLUT_ACTIVE_CTRL) {
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) == GLUT_ACTIVE_CTRL) {
     if (zButtonHeldDown) {
       switch (key) {
       // Allow both keys to perform the same action
@@ -129,6 +118,7 @@ void special(int key, int windowX, int windowY) {
         break;
       }
     }
+
     glutPostRedisplay();
     return;
   }
@@ -137,21 +127,16 @@ void special(int key, int windowX, int windowY) {
 void specialUp(int key, int windowX, int windowY) {
   if (key == GLUT_KEY_CTRL_L || key == GLUT_KEY_CTRL_R) {
         keyboardModifiers &= ~GLUT_ACTIVE_CTRL;
-        windowY = getViewport()[3] - windowY;
+
+	windowY = getViewport()[3] - windowY;
         previousMouseWindowX = windowX;
         previousMouseWindowY = windowY;
         modelviewOldMatricesMap[currentQuestionID] = 
 	    modelviewMatricesMap[currentQuestionID];
     } else if (key == GLUT_KEY_SHIFT_L || key == GLUT_KEY_SHIFT_R) {
         keyboardModifiers &= ~GLUT_ACTIVE_SHIFT;
-        windowY = getViewport()[3] - windowY;
-        previousMouseWindowX = windowX;
-        previousMouseWindowY = windowY;
-        modelviewOldMatricesMap[currentQuestionID] = 
-	    modelviewMatricesMap[currentQuestionID];
-    } else if (key == GLUT_KEY_ALT_L || key == GLUT_KEY_ALT_R) {
-        keyboardModifiers &= ~GLUT_ACTIVE_ALT;
-        windowY = getViewport()[3] - windowY;
+
+	windowY = getViewport()[3] - windowY;
         previousMouseWindowX = windowX;
         previousMouseWindowY = windowY;
         modelviewOldMatricesMap[currentQuestionID] = 
