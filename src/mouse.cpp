@@ -5,7 +5,7 @@
 #include "utils.h"
 #include <GL/freeglut.h>
 
-void mouseWheel(int wheel, int direction, int windowX, int windowY) {
+void mouseWheel(int, int direction, int, int) {
   // Handle Z axis Translations with mouse wheel
   if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
       GLUT_ACTIVE_SHIFT) {

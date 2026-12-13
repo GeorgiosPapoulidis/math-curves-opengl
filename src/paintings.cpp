@@ -31,10 +31,12 @@ void bezierSplinesPaint() {
   glEnd();
 
   // Paint the control points
-  for (int controlPointIndex = 0;
+  for (std::size_t controlPointIndex = 0;
       controlPointIndex < bezierSplinesControlPoints.size();
       controlPointIndex++) {
-    if (controlPointIndex == bezierSplinesSelectedPoint) {
+    if (bezierSplinesSelectedPoint >= 0 &&
+        controlPointIndex ==
+            static_cast<std::size_t>(bezierSplinesSelectedPoint)) {
       glColor3f(1.0f, 0.0f, 1.0f);
       glPointSize(10.0f);
       glBegin(GL_POINTS);
@@ -80,10 +82,12 @@ void closedBezierCurvePaint() {
   glEnd();
 
   // Paint the control points
-  for (int controlPointIndex = 0;
+  for (std::size_t controlPointIndex = 0;
       controlPointIndex < closedBezierCurveControlPoints.size();
       controlPointIndex++) {
-    if (controlPointIndex == closedBezierCurveSelectedPoint) {
+    if (closedBezierCurveSelectedPoint >= 0 &&
+        controlPointIndex ==
+            static_cast<std::size_t>(closedBezierCurveSelectedPoint)) {
       glColor3f(1.0f, 0.0f, 1.0f);
       glPointSize(10.0f);
       glBegin(GL_POINTS);
@@ -128,9 +132,10 @@ void bSplinesPaint() {
   glEnd();
 
   // Paint the control points
-  for (int controlPointIndex = 0;
+  for (std::size_t controlPointIndex = 0;
       controlPointIndex < bSplinesControlPoints.size(); controlPointIndex++) {
-    if (controlPointIndex == bSplinesSelectedPoint) {
+    if (bSplinesSelectedPoint >= 0 &&
+        controlPointIndex == static_cast<std::size_t>(bSplinesSelectedPoint)) {
       glColor3f(1.0f, 0.0f, 1.0f);
       glPointSize(10.0f);
       glBegin(GL_POINTS);
@@ -183,7 +188,7 @@ void bezierPlanePaint() {
   glColor3f(1.0f, 0.0f, 0.0f);
   glBegin(GL_POINTS);
 
-  for (int i = 0; i < bezierPlaneControlPoints.size(); ++i) {
+  for (std::size_t i = 0; i < bezierPlaneControlPoints.size(); ++i) {
     if (std::find(std::begin(corners), std::end(corners), i) !=
         std::end(corners)) {
       continue;
@@ -196,9 +201,6 @@ void bezierPlanePaint() {
   // Print plane
   GLint viewport[4];
   glGetIntegerv(GL_VIEWPORT, viewport);
-  float width = static_cast<float>(viewport[2]);
-  float height = static_cast<float>(viewport[3]);
-  float depth = std::max(width, height);
 
   if (displayPlaneAsSurface) {
     glBegin(GL_QUADS);

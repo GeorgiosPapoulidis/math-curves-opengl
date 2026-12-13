@@ -15,7 +15,7 @@ int getProjectedPointClosestToMouse(double maximumDistance,
     const std::vector<std::array<GLfloat, 3>> &controlPoints, int windowX,
     int windowY);
 
-static void hsvToRgb(float hue, float saturation, float value, float &red,
+void hsvToRgb(float hue, float saturation, float value, float &red,
     float &green, float &blue);
 
 void applyBrightColor(const std::array<GLfloat, 3> &point);

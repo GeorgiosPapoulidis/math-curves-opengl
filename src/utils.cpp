@@ -97,7 +97,7 @@ int getProjectedPointClosestToMouse(double maximumDistance,
   return closestPointIndex;
 }
 
-static void hsvToRgb(float hue, float saturation, float value, float &red,
+void hsvToRgb(float hue, float saturation, float value, float &red,
     float &green, float &blue) {
   hue = std::fmod(hue, 360.0f);
   if (hue < 0.0f)
