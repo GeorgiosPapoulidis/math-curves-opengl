@@ -193,7 +193,8 @@ void bezierSurfacePaint() {
       continue;
     }
     glVertex3f(bezierSurfaceControlPoints.at(i)[0],
-        bezierSurfaceControlPoints.at(i)[1], bezierSurfaceControlPoints.at(i)[2]);
+        bezierSurfaceControlPoints.at(i)[1],
+        bezierSurfaceControlPoints.at(i)[2]);
   }
   glEnd();
 

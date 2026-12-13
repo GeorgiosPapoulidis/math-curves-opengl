@@ -4,6 +4,7 @@
 #include "curveCalculations.h"
 #include "utils.h"
 #include <GL/freeglut.h>
+#include <cmath>
 
 void mouseWheel(int, int direction, int, int) {
   // Handle Z axis Translations with mouse wheel
@@ -60,7 +61,7 @@ void mouse(int button, int state, int windowX, int windowY) {
       } else if (bezierSplinesCreatingNewPoint) {
         GLdouble worldX, worldY, worldZ;
 
-        gluUnProject(windowX, windowY, 0.5d,
+        gluUnProject(windowX, windowY, 0.5,
             modelviewMatricesMap[currentQuestionID].data(),
             getProjectionMatrix().data(), getViewport().data(), &worldX,
             &worldY, &worldZ);
@@ -108,7 +109,7 @@ void mouse(int button, int state, int windowX, int windowY) {
       } else if (closedBezierCurveCreatingNewPoint) {
         GLdouble worldX, worldY, worldZ;
 
-        gluUnProject(windowX, windowY, 0.5d,
+        gluUnProject(windowX, windowY, 0.5,
             modelviewMatricesMap[currentQuestionID].data(),
             getProjectionMatrix().data(), getViewport().data(), &worldX,
             &worldY, &worldZ);
@@ -144,7 +145,7 @@ void mouse(int button, int state, int windowX, int windowY) {
       } else if (bSplinesCreatingNewPoint) {
         GLdouble worldX, worldY, worldZ;
 
-        gluUnProject(windowX, windowY, 0.5d,
+        gluUnProject(windowX, windowY, 0.5,
             modelviewMatricesMap[currentQuestionID].data(),
             getProjectionMatrix().data(), getViewport().data(), &worldX,
             &worldY, &worldZ);

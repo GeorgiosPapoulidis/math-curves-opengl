@@ -2,6 +2,7 @@
 #include "config.h"
 #include "mathUtils.h"
 #include <GL/freeglut.h>
+#include <algorithm>
 #include <array>
 #include <vector>
 

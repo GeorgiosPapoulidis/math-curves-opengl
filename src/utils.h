@@ -20,7 +20,8 @@ void hsvToRgb(float hue, float saturation, float value, float &red,
 
 void applyBrightColor(const std::array<GLfloat, 3> &point);
 
-std::vector<std::array<GLfloat, 3>> getBezierSurfaceControlPointsDefaultPoints();
+std::vector<std::array<GLfloat, 3>>
+getBezierSurfaceControlPointsDefaultPoints();
 
 inline std::array<GLint, 4> getViewport() {
   std::array<GLint, 4> viewport;

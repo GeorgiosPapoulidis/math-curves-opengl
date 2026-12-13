@@ -6,7 +6,9 @@
 #include "paintings.h"
 #include "utils.h"
 #include <GL/freeglut.h>
+#include <algorithm>
 #include <iostream>
+#include <string>
 
 void display() {
   switch (currentQuestionID) {
@@ -148,11 +150,12 @@ void menuHandler(int menuOption) {
       bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
           -1.5f / 5 * width, -1.5f / 5 * height, -1.5f / 5 * minDim};
       bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
-                               (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1)] = {
+                                 (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1)] = {
           1.5f / 5 * width, -1.5f / 5 * height, 1.5f / 5 * minDim};
       bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
-                                   (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1) +
-                               BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
+                                     (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER +
+                                         1) +
+                                 BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
           1.5f / 5 * width, -1.5f / 5 * height, -1.5f / 5 * minDim};
       calculateBezierSurfaceCurvePoints();
       break;
@@ -234,19 +237,23 @@ void menuHandler(int menuOption) {
     std::cout << "Click \"Toggle Curve Visualization\" to display the curves "
                  "either with points or with lines"
               << std::endl;
-    std::cout << "Click \"Toggle Surface Visualization\" to display the surface "
-                 "either with points or with surface"
-              << std::endl;
+    std::cout
+        << "Click \"Toggle Surface Visualization\" to display the surface "
+           "either with points or with surface"
+        << std::endl;
     std::cout << "Hold SHIFT and use the mouse or the arrow keys, to move the "
                  "objects left/right/top/bottom"
               << std::endl;
-    std::cout << "Hold SHIFT+Z and use the up/down arrow keys, or hold SHIFT and use the mouse wheel"
-                 "or move the mouse vertically to move the objects on the z-axis"
-              << std::endl;
+    std::cout
+        << "Hold SHIFT+Z and use the up/down arrow keys, or hold SHIFT and use "
+           "the mouse wheel"
+           "or move the mouse vertically to move the objects on the z-axis"
+        << std::endl;
     std::cout << "Hold CTRL and use the mouse or the arrow keys, to rotate the "
                  "objects around the x and y axis"
               << std::endl;
-    std::cout << "Hold CTRL+Z and use the arrow keys or hold CTRL and use the mouse wheel or the "
+    std::cout << "Hold CTRL+Z and use the arrow keys or hold CTRL and use the "
+                 "mouse wheel or the "
                  "mouse circularly to rotate the objects around the z axis"
               << std::endl;
     std::cout << "The title of the window changes to reflect the currently "

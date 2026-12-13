@@ -64,8 +64,6 @@ inline constexpr int BEZIER_SURFACE_DEGREE_OF_V_PARAMETER = 3;
 inline constexpr int BEZIER_SURFACE_WIDTH_POINTS = 50;
 inline constexpr int BEZIER_SURFACE_HEIGHT_POINTS = 50;
 
-extern const std::array<GLdouble, 16> identityMatrixGLdouble;
-
 extern std::map<int, std::array<GLdouble, 16>> modelviewMatricesMap;
 extern std::map<int, std::array<GLdouble, 16>> modelviewOldMatricesMap;
 

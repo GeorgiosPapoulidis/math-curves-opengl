@@ -1,6 +1,7 @@
 #include "utils.h"
 #include "config.h"
 #include <GL/freeglut.h>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <vector>
@@ -49,7 +50,7 @@ void randomizeVectorValues(std::vector<std::array<GLfloat, 3>> &controlPoints,
     GLdouble windowZ = randomPercentWithMarginZ;
 
     if (dimensionsOfCurve == 2) {
-      windowZ = 0.5d;
+      windowZ = 0.5;
     }
 
     // Translate the random point from the camera space to the world space
@@ -165,7 +166,8 @@ void applyBrightColor(const std::array<GLfloat, 3> &point) {
   glColor3f(red, green, blue);
 }
 
-std::vector<std::array<GLfloat, 3>> getBezierSurfaceControlPointsDefaultPoints() {
+std::vector<std::array<GLfloat, 3>>
+getBezierSurfaceControlPointsDefaultPoints() {
   GLint viewport[4];
   glGetIntegerv(GL_VIEWPORT, viewport);
   float width = static_cast<float>(viewport[2]);
