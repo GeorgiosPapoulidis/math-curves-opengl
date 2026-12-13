@@ -335,6 +335,7 @@ int main(int argc, char **argv) {
   glutKeyboardFunc(keyboard);
   glutKeyboardUpFunc(keyboardUp);
   glutSpecialFunc(special);
+  glutSpecialUpFunc(specialUp);
   createMenus();
 
   windowResized(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT);

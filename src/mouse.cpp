@@ -7,14 +7,14 @@
 
 void mouseWheel(int wheel, int direction, int windowX, int windowY) {
   // Ignore user input when multiple useful modifiers are active
-  if ((glutGetModifiers() & GLUT_ACTIVE_SHIFT) &&
-      (glutGetModifiers() & GLUT_ACTIVE_CTRL)) {
+  if ((keyboardModifiers & GLUT_ACTIVE_SHIFT) &&
+      (keyboardModifiers & GLUT_ACTIVE_CTRL)) {
     glutPostRedisplay();
     return;
   }
 
   // Handle Z axis Translations with mouse wheel
-  if (glutGetModifiers() & GLUT_ACTIVE_SHIFT) {
+  if (keyboardModifiers & GLUT_ACTIVE_SHIFT) {
     if (direction > 0) {
       moveCamera(0.0f, 0.0f, -Z_AXIS_MOVEMENT_INCREMENT);
     } else {
@@ -25,7 +25,7 @@ void mouseWheel(int wheel, int direction, int windowX, int windowY) {
   }
 
   // Handle Z axis Rotations with mouse wheel
-  if (glutGetModifiers() & GLUT_ACTIVE_CTRL) {
+  if (keyboardModifiers & GLUT_ACTIVE_CTRL) {
     if (direction > 0) {
       rotateCamera(Z_AXIS_ROTATION_INCREMENT, 0.0f, 0.0f, 1.0f);
     } else {
@@ -41,7 +41,7 @@ void mouseWheel(int wheel, int direction, int windowX, int windowY) {
 
 void mouse(int button, int state, int windowX, int windowY) {
   windowY = getViewport()[3] - windowY;
-  keyboardModifiers = glutGetModifiers();
+  
   // Dont handle other mouse events besides left click
   if (button != GLUT_LEFT_BUTTON) {
     glutPostRedisplay();
@@ -49,8 +49,8 @@ void mouse(int button, int state, int windowX, int windowY) {
   }
 
   // Ignore user input when multiple useful modifiers are active
-  if ((glutGetModifiers() & GLUT_ACTIVE_SHIFT) &&
-      (glutGetModifiers() & GLUT_ACTIVE_CTRL)) {
+  if ((keyboardModifiers & GLUT_ACTIVE_SHIFT) &&
+      (keyboardModifiers & GLUT_ACTIVE_CTRL)) {
     glutPostRedisplay();
     return;
   }
@@ -63,8 +63,8 @@ void mouse(int button, int state, int windowX, int windowY) {
   leftButtonHeldDown = (state == GLUT_DOWN);
 
   // Modifiers are handled by motion func
-  if ((glutGetModifiers() & GLUT_ACTIVE_SHIFT) ||
-      (glutGetModifiers() & GLUT_ACTIVE_CTRL)) {
+  if ((keyboardModifiers & GLUT_ACTIVE_SHIFT) ||
+      (keyboardModifiers & GLUT_ACTIVE_CTRL)) {
     glutPostRedisplay();
     return;
   }
@@ -195,7 +195,7 @@ void mouse(int button, int state, int windowX, int windowY) {
 // Triggered on every mouse movement
 void motion(int windowX, int windowY) {
   windowY = getViewport()[3] - windowY;
-
+  
   // Ignore mouse movement with no left click pressed
   if (!leftButtonHeldDown) {
     glutPostRedisplay();
