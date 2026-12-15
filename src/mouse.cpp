@@ -11,6 +11,7 @@
 #include <iostream>
 #include <numbers>
 #include <optional>
+#include <vector>
 
 static bool unprojectWindowClickToWorldPoint(
     int windowX, int windowY, std::array<GLfloat, 3> &worldPoint) {
@@ -211,11 +212,14 @@ void motion(int windowX, int windowY) {
         previousModelviewMatrices[currentQuestionID];
 
     if (zKeyHeldDown) {
-      float zTranslation = static_cast<float>(windowY - previousMouseWindowY);
+      GLfloat zTranslation =
+          static_cast<GLfloat>(windowY - previousMouseWindowY);
       moveCamera(0.0f, 0.0f, zTranslation);
     } else {
-      float xTranslation = static_cast<float>(windowX - previousMouseWindowX);
-      float yTranslation = static_cast<float>(windowY - previousMouseWindowY);
+      GLfloat xTranslation =
+          static_cast<GLfloat>(windowX - previousMouseWindowX);
+      GLfloat yTranslation =
+          static_cast<GLfloat>(windowY - previousMouseWindowY);
       moveCamera(xTranslation, yTranslation, 0.0f);
     }
     return;
@@ -266,7 +270,7 @@ void motion(int windowX, int windowY) {
         angleDifferenceRadians += 2.0 * std::numbers::pi;
       }
 
-      float angleDifferenceDegrees = static_cast<float>(
+      GLfloat angleDifferenceDegrees = static_cast<GLfloat>(
           angleDifferenceRadians * (180.0 / std::numbers::pi));
 
       rotateCamera(angleDifferenceDegrees, 0.0f, 0.0f, 1.0f);
@@ -281,11 +285,12 @@ void motion(int windowX, int windowY) {
           std::sqrt(dragDeltaX * dragDeltaX + dragDeltaY * dragDeltaY);
 
       if (dragDistance > 0.0) {
-        float rotationAxisX = static_cast<float>(-dragDeltaY / dragDistance);
-        float rotationAxisY = static_cast<float>(dragDeltaX / dragDistance);
+        GLfloat rotationAxisX =
+            static_cast<GLfloat>(-dragDeltaY / dragDistance);
+        GLfloat rotationAxisY = static_cast<GLfloat>(dragDeltaX / dragDistance);
 
-        float rotationAngleDegrees =
-            static_cast<float>(dragDistance / MOUSE_DRAG_SENSITIVITY);
+        GLfloat rotationAngleDegrees =
+            static_cast<GLfloat>(dragDistance / MOUSE_DRAG_SENSITIVITY);
 
         rotateCamera(rotationAngleDegrees, rotationAxisX, rotationAxisY, 0.0f);
       } else {

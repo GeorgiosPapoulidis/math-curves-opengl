@@ -10,6 +10,7 @@
 #include <cassert>
 #include <cstddef>
 #include <iostream>
+#include <vector>
 
 static void enforceBezierSplinesC1Continuity() {
   assert(bezierSplinesControlPoints.size() ==
@@ -39,7 +40,7 @@ static void menuStatus(int status, int, int) {
   }
 }
 
-void display() {
+static void display() {
   switch (currentQuestionID) {
   case BEZIER_SPLINES_QUESTION_ID:
     bezierSplinesPaint();
@@ -60,7 +61,7 @@ void display() {
   glutSwapBuffers();
 }
 
-void menuHandler(int menuOption) {
+static void menuHandler(int menuOption) {
   clearAllPointInteractions();
 
   switch (menuOption) {
@@ -270,7 +271,7 @@ void menuHandler(int menuOption) {
 }
 
 // Create all right-click menus
-void createMenus() {
+static void createMenus() {
   // Curves menu
   int curveMenuID = glutCreateMenu(menuHandler);
   glutAddMenuEntry("2 Cubic Bezier Splines", BEZIER_SPLINES_MENU_OPTION);
@@ -330,6 +331,7 @@ int main(int argc, char **argv) {
 
   glEnable(GL_MULTISAMPLE);
   glEnable(GL_DEPTH_TEST);
+  glDepthFunc(GL_LEQUAL);
 
   glClearColor(BACKGROUND_CLEAR_COLOR[0], BACKGROUND_CLEAR_COLOR[1],
       BACKGROUND_CLEAR_COLOR[2], BACKGROUND_CLEAR_COLOR[3]);

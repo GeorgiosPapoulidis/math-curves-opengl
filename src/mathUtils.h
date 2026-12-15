@@ -4,8 +4,6 @@
 #include <cstddef>
 #include <span>
 
-double binomialCoefficient(std::size_t totalItems, std::size_t chosenItems);
-
 GLfloat bernstein(
     std::size_t polynomialIndex, std::size_t degreeOfCurve, GLfloat parameter);
 

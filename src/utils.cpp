@@ -95,7 +95,7 @@ bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
     std::size_t pointsNeeded, RandomPointDimensions pointDimensions) {
   std::vector<std::array<GLfloat, 3>> newControlPoints(pointsNeeded);
 
-  std::array<GLdouble, 16> modelviewMatrix =
+  const std::array<GLdouble, 16> &modelviewMatrix =
       modelviewMatrices[currentQuestionID];
   std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
   std::array<GLint, 4> viewport = getViewport();
@@ -149,7 +149,7 @@ std::optional<std::size_t> getProjectedPointClosestToMouse(
   std::optional<std::size_t> closestPointIndex = std::nullopt;
   double shortestDistanceSquared = maximumDistance * maximumDistance;
 
-  std::array<GLdouble, 16> modelviewMatrix =
+  const std::array<GLdouble, 16> &modelviewMatrix =
       modelviewMatrices[currentQuestionID];
   std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
   std::array<GLint, 4> viewport = getViewport();

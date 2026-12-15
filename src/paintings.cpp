@@ -4,13 +4,13 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <optional>
+#include <vector>
 
 void bezierSplinesPaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
   glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
-
-  glDepthFunc(GL_LEQUAL);
 
   // Change curve display mode
   if (displayCurvesAsLines) {
@@ -64,8 +64,6 @@ void closedBezierCurvePaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
   glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
-
-  glDepthFunc(GL_LEQUAL);
 
   // Change curve display mode
   if (displayCurvesAsLines) {
@@ -129,8 +127,6 @@ void bSplinesPaint() {
   glMatrixMode(GL_MODELVIEW);
   glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
 
-  glDepthFunc(GL_LEQUAL);
-
   // Change curve display mode
   if (displayCurvesAsLines) {
     glLineWidth(CURVE_LINE_WIDTH);
@@ -181,8 +177,6 @@ void bezierSurfacePaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
   glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
-
-  glDepthFunc(GL_LEQUAL);
 
   // Draw corner control points
   glPointSize(SURFACE_CORNER_CONTROL_POINT_SIZE);

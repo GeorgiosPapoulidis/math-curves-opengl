@@ -3,6 +3,7 @@
 #include "config.h"
 #include <GL/freeglut.h>
 #include <iostream>
+#include <optional>
 
 static bool isZKey(unsigned char key) {
   unsigned char maskedKey = key & 0x7F;

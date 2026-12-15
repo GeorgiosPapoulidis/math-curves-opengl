@@ -2,6 +2,7 @@
 #include "config.h"
 #include "utils.h"
 #include <GL/freeglut.h>
+#include <array>
 
 void initModelviewMatrices() {
   modelviewMatrices.fill(IDENTITY_MATRIX_GLDOUBLE);

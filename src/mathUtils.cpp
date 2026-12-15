@@ -7,7 +7,8 @@
 #include <iostream>
 #include <span>
 
-double binomialCoefficient(std::size_t totalItems, std::size_t chosenItems) {
+static double binomialCoefficient(
+    std::size_t totalItems, std::size_t chosenItems) {
   if (chosenItems > totalItems) {
     return 0.0;
   }
@@ -62,7 +63,7 @@ std::array<GLfloat, 3> evaluateSurfaceFromBasisWeights3D(
   const std::size_t columnCount = columnBlendingWeights.size();
   const std::size_t rowCount = rowBlendingWeights.size();
   assert(controlPoints.size() >= rowCount * columnCount &&
-         "Control point count is smaller than Bezier surface basis grid.");
+         "Control point count is smaller than surface basis grid.");
 
   std::array<GLfloat, 3> surfacePoint = {0.0f, 0.0f, 0.0f};
 
