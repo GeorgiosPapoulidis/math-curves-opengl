@@ -86,7 +86,7 @@ void keyboardUp(unsigned char key, int windowX, int windowY) {
   syncKeyboardModifiers();
 
   // Handle all modified Z key presses. Different languages are not handled
-  if (isZKey(key)) {
+  if (zKeyHeldDown && isZKey(key)) {
     zKeyHeldDown = false;
 
     updateCameraDragAnchor(windowX, windowY);

@@ -7,10 +7,14 @@
 #include "utils.h"
 #include <GL/freeglut.h>
 #include <array>
+#include <cassert>
 #include <cstddef>
 #include <iostream>
 
 static void enforceBezierSplinesC1Continuity() {
+  assert(bezierSplinesControlPoints.size() ==
+             BEZIER_SPLINES_TOTAL_CONTROL_POINTS &&
+         "Bezier splines control points size mismatch.");
   for (std::size_t segmentIndex = 1;
       segmentIndex < BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS; segmentIndex++) {
     std::size_t connectionPointIndex =
@@ -217,8 +221,7 @@ void menuHandler(int menuOption) {
     }
     break;
   case RESET_CAMERA_MENU_OPTION:
-    modelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
-    previousModelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
+    resetCurrentCamera();
     break;
   case TOGGLE_CURVE_VISUALIZATION_MENU_OPTION:
     displayCurvesAsLines = !displayCurvesAsLines;
@@ -330,7 +333,7 @@ int main(int argc, char **argv) {
 
   glClearColor(BACKGROUND_CLEAR_COLOR[0], BACKGROUND_CLEAR_COLOR[1],
       BACKGROUND_CLEAR_COLOR[2], BACKGROUND_CLEAR_COLOR[3]);
-  glClearDepth(1.0f); // Done by default already
+  glClearDepth(1.0); // Done by default already
 
   glutDisplayFunc(display);
   glutReshapeFunc(windowResized);

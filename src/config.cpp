@@ -5,7 +5,7 @@ std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
     previousModelviewMatrices;
 
 std::mt19937 globalRNG(std::random_device{}());
-std::uniform_real_distribution<double> globalNormalizedGLfloatDistribution(
+std::uniform_real_distribution<double> globalNormalizedDoubleDistribution(
     0.0, 1.0);
 
 std::array<int, QUESTION_ID_COUNT> rightClickMenuIDs;

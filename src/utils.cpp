@@ -9,23 +9,24 @@
 #include <iostream>
 #include <numbers>
 #include <optional>
+#include <utility>
 #include <vector>
 
-static void hsvToRgb(float hue, float saturation, float value, float &red,
-    float &green, float &blue) {
+static std::array<GLfloat, 3> hsvToRgb(
+    GLfloat hue, GLfloat saturation, GLfloat value) {
   hue = std::fmod(hue, 360.0f);
   if (hue < 0.0f) {
     hue += 360.0f;
   }
 
-  float chroma = value * saturation;
-  float secondLargestComponent =
+  GLfloat chroma = value * saturation;
+  GLfloat secondLargestComponent =
       chroma * (1.0f - std::fabs(std::fmod(hue / 60.0f, 2.0f) - 1.0f));
-  float brightnessOffset = value - chroma;
+  GLfloat brightnessOffset = value - chroma;
 
-  float redPrime;
-  float greenPrime;
-  float bluePrime;
+  GLfloat redPrime;
+  GLfloat greenPrime;
+  GLfloat bluePrime;
 
   if (hue < 60.0f) {
     redPrime = chroma;
@@ -53,22 +54,22 @@ static void hsvToRgb(float hue, float saturation, float value, float &red,
     bluePrime = secondLargestComponent;
   }
 
-  red = redPrime + brightnessOffset;
-  green = greenPrime + brightnessOffset;
-  blue = bluePrime + brightnessOffset;
+  return {redPrime + brightnessOffset, greenPrime + brightnessOffset,
+      bluePrime + brightnessOffset};
 }
 
 static std::array<std::array<GLfloat, 3>, 4> computeDefaultBezierSurfaceCorners(
-    float viewportWidth, float viewportHeight, float minimumViewportDimension) {
+    GLfloat viewportWidth, GLfloat viewportHeight,
+    GLfloat minimumViewportDimension) {
   return {{
-      {-1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
-          1.5f / 5 * minimumViewportDimension},
-      {-1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
-          -1.5f / 5 * minimumViewportDimension},
-      {1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
-          1.5f / 5 * minimumViewportDimension},
-      {1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
-          -1.5f / 5 * minimumViewportDimension},
+      {-1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
+          1.5f / 5.0f * minimumViewportDimension},
+      {-1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
+          -1.5f / 5.0f * minimumViewportDimension},
+      {1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
+          1.5f / 5.0f * minimumViewportDimension},
+      {1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
+          -1.5f / 5.0f * minimumViewportDimension},
   }};
 }
 
@@ -103,15 +104,15 @@ bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
     // Get random point that is inside the visible area
     GLdouble randomPercentWithMarginX =
         RANDOM_POINT_VIEWPORT_MARGIN +
-        (globalNormalizedGLfloatDistribution(globalRNG) *
+        (globalNormalizedDoubleDistribution(globalRNG) *
             RANDOM_POINT_VIEWPORT_SPAN);
     GLdouble randomPercentWithMarginY =
         RANDOM_POINT_VIEWPORT_MARGIN +
-        (globalNormalizedGLfloatDistribution(globalRNG) *
+        (globalNormalizedDoubleDistribution(globalRNG) *
             RANDOM_POINT_VIEWPORT_SPAN);
     GLdouble randomPercentWithMarginZ =
         RANDOM_POINT_VIEWPORT_MARGIN +
-        (globalNormalizedGLfloatDistribution(globalRNG) *
+        (globalNormalizedDoubleDistribution(globalRNG) *
             RANDOM_POINT_VIEWPORT_SPAN);
 
     GLdouble windowX = viewport[0] + (randomPercentWithMarginX * viewport[2]);
@@ -183,12 +184,13 @@ std::optional<std::size_t> getProjectedPointClosestToMouse(
 }
 
 std::array<GLfloat, 3> computeBrightColor(const std::array<GLfloat, 3> &point) {
-  float pointX = point[0];
-  float pointY = point[1];
-  float pointZ = point[2];
+  GLfloat pointX = point[0];
+  GLfloat pointY = point[1];
+  GLfloat pointZ = point[2];
 
   // Color changes as the point rotates around the Z axis.
-  float hue = std::atan2(pointY, pointX) * 180.0f / std::numbers::pi_v<float>;
+  GLfloat hue =
+      std::atan2(pointY, pointX) * 180.0f / std::numbers::pi_v<GLfloat>;
   if (hue < 0.0f) {
     hue += 360.0f;
   }
@@ -196,13 +198,7 @@ std::array<GLfloat, 3> computeBrightColor(const std::array<GLfloat, 3> &point) {
   // Give points at different depths gradually different colors
   hue += pointZ * SURFACE_DEPTH_HUE_MULTIPLIER;
 
-  float red;
-  float green;
-  float blue;
-
-  hsvToRgb(hue, 1.0f, 1.0f, red, green, blue);
-
-  return {red, green, blue};
+  return hsvToRgb(hue, 1.0f, 1.0f);
 }
 
 std::vector<std::array<GLfloat, 3>>
@@ -212,9 +208,9 @@ getBezierSurfaceControlPointsDefaultPoints() {
       "Update getBezierSurfaceControlPointsDefaultPoints() when changing "
       "Bezier surface degrees.");
   const std::array<GLint, 4> viewport = getViewport();
-  float viewportWidth = static_cast<float>(viewport[2]);
-  float viewportHeight = static_cast<float>(viewport[3]);
-  float minimumViewportDimension = std::min(viewportWidth, viewportHeight);
+  GLfloat viewportWidth = static_cast<GLfloat>(viewport[2]);
+  GLfloat viewportHeight = static_cast<GLfloat>(viewport[3]);
+  GLfloat minimumViewportDimension = std::min(viewportWidth, viewportHeight);
   const std::array<std::array<GLfloat, 3>, 4> corners =
       computeDefaultBezierSurfaceCorners(
           viewportWidth, viewportHeight, minimumViewportDimension);
@@ -222,38 +218,38 @@ getBezierSurfaceControlPointsDefaultPoints() {
   return std::vector<std::array<GLfloat, 3>>{
       // Row 0 (low X)
       corners[0],
-      {-1.5f / 5 * viewportWidth, -0.5f / 5 * viewportHeight,
-          0.0f / 5 * minimumViewportDimension},
-      {-1.0f / 5 * viewportWidth, 0.5f / 5 * viewportHeight,
-          -1.0f / 5 * minimumViewportDimension},
+      {-1.5f / 5.0f * viewportWidth, -0.5f / 5.0f * viewportHeight,
+          0.0f / 5.0f * minimumViewportDimension},
+      {-1.0f / 5.0f * viewportWidth, 0.5f / 5.0f * viewportHeight,
+          -1.0f / 5.0f * minimumViewportDimension},
       corners[1],
 
       // Row 1
-      {-0.5f / 5 * viewportWidth, -1.0f / 5 * viewportHeight,
-          0.5f / 5 * minimumViewportDimension},
-      {-0.5f / 5 * viewportWidth, 0.0f / 5 * viewportHeight,
-          -0.5f / 5 * minimumViewportDimension},
-      {0.5f / 5 * viewportWidth, 1.0f / 5 * viewportHeight,
-          0.0f / 5 * minimumViewportDimension},
-      {-1.0f / 5 * viewportWidth, -1.0f / 5 * viewportHeight,
-          -1.0f / 5 * minimumViewportDimension},
+      {-0.5f / 5.0f * viewportWidth, -1.0f / 5.0f * viewportHeight,
+          0.5f / 5.0f * minimumViewportDimension},
+      {-0.5f / 5.0f * viewportWidth, 0.0f / 5.0f * viewportHeight,
+          -0.5f / 5.0f * minimumViewportDimension},
+      {0.5f / 5.0f * viewportWidth, 1.0f / 5.0f * viewportHeight,
+          0.0f / 5.0f * minimumViewportDimension},
+      {-1.0f / 5.0f * viewportWidth, -1.0f / 5.0f * viewportHeight,
+          -1.0f / 5.0f * minimumViewportDimension},
 
       // Row 2
-      {0.5f / 5 * viewportWidth, -1.0f / 5 * viewportHeight,
-          -0.5f / 5 * minimumViewportDimension},
-      {0.5f / 5 * viewportWidth, 0.0f / 5 * viewportHeight,
-          0.5f / 5 * minimumViewportDimension},
-      {1.0f / 5 * viewportWidth, 1.0f / 5 * viewportHeight,
-          -1.0f / 5 * minimumViewportDimension},
-      {-1.0f / 5 * viewportWidth, 0.0f / 5 * viewportHeight,
-          0.0f / 5 * minimumViewportDimension},
+      {0.5f / 5.0f * viewportWidth, -1.0f / 5.0f * viewportHeight,
+          -0.5f / 5.0f * minimumViewportDimension},
+      {0.5f / 5.0f * viewportWidth, 0.0f / 5.0f * viewportHeight,
+          0.5f / 5.0f * minimumViewportDimension},
+      {1.0f / 5.0f * viewportWidth, 1.0f / 5.0f * viewportHeight,
+          -1.0f / 5.0f * minimumViewportDimension},
+      {-1.0f / 5.0f * viewportWidth, 0.0f / 5.0f * viewportHeight,
+          0.0f / 5.0f * minimumViewportDimension},
 
       // Row 3 (high X)
       corners[2],
-      {1.5f / 5 * viewportWidth, -0.5f / 5 * viewportHeight,
-          0.0f / 5 * minimumViewportDimension},
-      {0.5f / 5 * viewportWidth, 0.5f / 5 * viewportHeight,
-          -0.5f / 5 * minimumViewportDimension},
+      {1.5f / 5.0f * viewportWidth, -0.5f / 5.0f * viewportHeight,
+          0.0f / 5.0f * minimumViewportDimension},
+      {0.5f / 5.0f * viewportWidth, 0.5f / 5.0f * viewportHeight,
+          -0.5f / 5.0f * minimumViewportDimension},
       corners[3],
   };
 }
@@ -263,9 +259,9 @@ void applyDefaultBezierSurfaceCorners(
   assert(controlPoints.size() == BEZIER_SURFACE_TOTAL_CONTROL_POINTS &&
          "Bezier surface control points size mismatch.");
   const std::array<GLint, 4> viewport = getViewport();
-  float viewportWidth = static_cast<float>(viewport[2]);
-  float viewportHeight = static_cast<float>(viewport[3]);
-  float minimumViewportDimension = std::min(viewportWidth, viewportHeight);
+  GLfloat viewportWidth = static_cast<GLfloat>(viewport[2]);
+  GLfloat viewportHeight = static_cast<GLfloat>(viewport[3]);
+  GLfloat minimumViewportDimension = std::min(viewportWidth, viewportHeight);
   const std::array<std::array<GLfloat, 3>, 4> corners =
       computeDefaultBezierSurfaceCorners(
           viewportWidth, viewportHeight, minimumViewportDimension);

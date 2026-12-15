@@ -183,8 +183,8 @@ inline constexpr std::size_t BEZIER_SURFACE_TOTAL_CONTROL_POINTS =
     BEZIER_SURFACE_CONTROL_POINT_ROWS * BEZIER_SURFACE_CONTROL_POINT_COLUMNS;
 inline constexpr std::array<std::size_t, 4> BEZIER_SURFACE_CORNER_INDICES = {0,
     BEZIER_SURFACE_COLUMN_DEGREE,
-    BEZIER_SURFACE_ROW_DEGREE *BEZIER_SURFACE_CONTROL_POINT_COLUMNS,
-    BEZIER_SURFACE_ROW_DEGREE *BEZIER_SURFACE_CONTROL_POINT_COLUMNS +
+    (BEZIER_SURFACE_ROW_DEGREE * BEZIER_SURFACE_CONTROL_POINT_COLUMNS),
+    (BEZIER_SURFACE_ROW_DEGREE * BEZIER_SURFACE_CONTROL_POINT_COLUMNS) +
         BEZIER_SURFACE_COLUMN_DEGREE};
 
 extern std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
@@ -194,7 +194,7 @@ extern std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
 
 extern std::mt19937 globalRNG;
 extern std::uniform_real_distribution<double>
-    globalNormalizedGLfloatDistribution;
+    globalNormalizedDoubleDistribution;
 
 extern std::array<int, QUESTION_ID_COUNT> rightClickMenuIDs;
 

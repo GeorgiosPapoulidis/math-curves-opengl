@@ -9,6 +9,26 @@
 #include <vector>
 
 void calculateBezierSplinesCurvePoints() {
+  static const auto basisTable = []() {
+    std::array<std::array<GLfloat, BEZIER_SPLINES_CURVE_DEGREE + 1>,
+        BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT>
+        table;
+    for (std::size_t curvePointIndex = 0;
+        curvePointIndex < BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT;
+        curvePointIndex++) {
+      GLfloat parameter =
+          static_cast<GLfloat>(curvePointIndex) /
+          static_cast<GLfloat>(
+              BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1);
+      for (std::size_t polynomialIndex = 0;
+          polynomialIndex <= BEZIER_SPLINES_CURVE_DEGREE; polynomialIndex++) {
+        table[curvePointIndex][polynomialIndex] =
+            bernstein(polynomialIndex, BEZIER_SPLINES_CURVE_DEGREE, parameter);
+      }
+    }
+    return table;
+  }();
+
   const std::size_t segmentCount =
       (bezierSplinesControlPoints.size() > 1)
           ? ((bezierSplinesControlPoints.size() - 1) /
@@ -39,18 +59,34 @@ void calculateBezierSplinesCurvePoints() {
     for (std::size_t curvePointIndex = startIndex;
         curvePointIndex < BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT;
         curvePointIndex++) {
-      GLfloat parameter =
-          static_cast<GLfloat>(curvePointIndex) /
-          static_cast<GLfloat>(
-              BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1);
-      std::array<GLfloat, 3> curvePoint = evaluateBezierCurve3D(
-          parameter, BEZIER_SPLINES_CURVE_DEGREE, segmentPoints);
-      bezierSplinesCurvePoints.emplace_back(curvePoint);
+      bezierSplinesCurvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
+          basisTable[curvePointIndex], segmentPoints));
     }
   }
 }
 
 void calculateClosedBezierCurveCurvePoints() {
+  static const auto basisTable = []() {
+    std::array<std::array<GLfloat, CLOSED_BEZIER_CURVE_TOTAL_CONTROL_POINTS>,
+        CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE>
+        table;
+    for (std::size_t curvePointIndex = 0;
+        curvePointIndex < CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE;
+        curvePointIndex++) {
+      GLfloat parameter =
+          static_cast<GLfloat>(curvePointIndex) /
+          static_cast<GLfloat>(
+              CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE - 1);
+      for (std::size_t polynomialIndex = 0;
+          polynomialIndex <= CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE;
+          polynomialIndex++) {
+        table[curvePointIndex][polynomialIndex] = bernstein(polynomialIndex,
+            CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE, parameter);
+      }
+    }
+    return table;
+  }();
+
   closedBezierCurveCurvePoints.clear();
   if (closedBezierCurveControlPoints.size() ==
       CLOSED_BEZIER_CURVE_TOTAL_CONTROL_POINTS) {
@@ -59,19 +95,32 @@ void calculateClosedBezierCurveCurvePoints() {
     for (std::size_t curvePointIndex = 0;
         curvePointIndex < CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE;
         curvePointIndex++) {
-      GLfloat parameter =
-          static_cast<GLfloat>(curvePointIndex) /
-          static_cast<GLfloat>(
-              CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE - 1);
-      std::array<GLfloat, 3> curvePoint = evaluateBezierCurve3D(parameter,
-          CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE,
-          closedBezierCurveControlPoints);
-      closedBezierCurveCurvePoints.emplace_back(curvePoint);
+      closedBezierCurveCurvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
+          basisTable[curvePointIndex], closedBezierCurveControlPoints));
     }
   }
 }
 
 void calculateBSplinesCurvePoints() {
+  static const auto basisTable = []() {
+    std::array<std::array<GLfloat, 4>,
+        B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT>
+        table;
+    for (std::size_t curvePointIndex = 0;
+        curvePointIndex < B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT;
+        curvePointIndex++) {
+      GLfloat parameter =
+          static_cast<GLfloat>(curvePointIndex) /
+          static_cast<GLfloat>(
+              B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1);
+      for (std::size_t basisIndex = 0; basisIndex < 4; basisIndex++) {
+        table[curvePointIndex][basisIndex] =
+            cubicBSplineBasis(basisIndex, parameter);
+      }
+    }
+    return table;
+  }();
+
   const std::size_t segmentCount = (bSplinesControlPoints.size() >= 4)
                                        ? (bSplinesControlPoints.size() - 3)
                                        : 0;
@@ -98,13 +147,8 @@ void calculateBSplinesCurvePoints() {
     for (std::size_t curvePointIndex = startIndex;
         curvePointIndex < B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT;
         curvePointIndex++) {
-      GLfloat parameter =
-          static_cast<GLfloat>(curvePointIndex) /
-          static_cast<GLfloat>(
-              B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1);
-      std::array<GLfloat, 3> curvePoint =
-          evaluateCubicBSplineCurve3D(parameter, segmentPoints);
-      bSplinesCurvePoints.emplace_back(curvePoint);
+      bSplinesCurvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
+          basisTable[curvePointIndex], segmentPoints));
     }
   }
 }
@@ -117,35 +161,42 @@ void calculateBezierSurfaceSurfacePoints() {
   bezierSurfaceSurfacePoints.reserve(totalPoints);
   bezierSurfaceSurfaceColors.reserve(totalPoints);
 
-  std::array<std::array<GLfloat, BEZIER_SURFACE_CONTROL_POINT_ROWS>,
-      BEZIER_SURFACE_NUMBER_OF_ROW_POINTS>
-      rowBasisTable;
-  for (std::size_t rowIndex = 0; rowIndex < BEZIER_SURFACE_NUMBER_OF_ROW_POINTS;
-      rowIndex++) {
-    GLfloat rowParameter =
-        static_cast<GLfloat>(rowIndex) /
-        static_cast<GLfloat>(BEZIER_SURFACE_NUMBER_OF_ROW_POINTS - 1);
-    for (std::size_t rowBasisIndex = 0;
-        rowBasisIndex <= BEZIER_SURFACE_ROW_DEGREE; rowBasisIndex++) {
-      rowBasisTable[rowIndex][rowBasisIndex] =
-          bernstein(rowBasisIndex, BEZIER_SURFACE_ROW_DEGREE, rowParameter);
+  static const auto rowBasisTable = []() {
+    std::array<std::array<GLfloat, BEZIER_SURFACE_CONTROL_POINT_ROWS>,
+        BEZIER_SURFACE_NUMBER_OF_ROW_POINTS>
+        table;
+    for (std::size_t rowIndex = 0;
+        rowIndex < BEZIER_SURFACE_NUMBER_OF_ROW_POINTS; rowIndex++) {
+      GLfloat rowParameter =
+          static_cast<GLfloat>(rowIndex) /
+          static_cast<GLfloat>(BEZIER_SURFACE_NUMBER_OF_ROW_POINTS - 1);
+      for (std::size_t rowBasisIndex = 0;
+          rowBasisIndex <= BEZIER_SURFACE_ROW_DEGREE; rowBasisIndex++) {
+        table[rowIndex][rowBasisIndex] =
+            bernstein(rowBasisIndex, BEZIER_SURFACE_ROW_DEGREE, rowParameter);
+      }
     }
-  }
+    return table;
+  }();
 
-  std::array<std::array<GLfloat, BEZIER_SURFACE_CONTROL_POINT_COLUMNS>,
-      BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS>
-      columnBasisTable;
-  for (std::size_t columnIndex = 0;
-      columnIndex < BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS; columnIndex++) {
-    GLfloat columnParameter =
-        static_cast<GLfloat>(columnIndex) /
-        static_cast<GLfloat>(BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS - 1);
-    for (std::size_t columnBasisIndex = 0;
-        columnBasisIndex <= BEZIER_SURFACE_COLUMN_DEGREE; columnBasisIndex++) {
-      columnBasisTable[columnIndex][columnBasisIndex] = bernstein(
-          columnBasisIndex, BEZIER_SURFACE_COLUMN_DEGREE, columnParameter);
+  static const auto columnBasisTable = []() {
+    std::array<std::array<GLfloat, BEZIER_SURFACE_CONTROL_POINT_COLUMNS>,
+        BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS>
+        table;
+    for (std::size_t columnIndex = 0;
+        columnIndex < BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS; columnIndex++) {
+      GLfloat columnParameter =
+          static_cast<GLfloat>(columnIndex) /
+          static_cast<GLfloat>(BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS - 1);
+      for (std::size_t columnBasisIndex = 0;
+          columnBasisIndex <= BEZIER_SURFACE_COLUMN_DEGREE;
+          columnBasisIndex++) {
+        table[columnIndex][columnBasisIndex] = bernstein(
+            columnBasisIndex, BEZIER_SURFACE_COLUMN_DEGREE, columnParameter);
+      }
     }
-  }
+    return table;
+  }();
 
   for (std::size_t rowIndex = 0; rowIndex < BEZIER_SURFACE_NUMBER_OF_ROW_POINTS;
       rowIndex++) {
@@ -157,7 +208,7 @@ void calculateBezierSurfaceSurfacePoints() {
           columnBasisTable[columnIndex];
 
       std::array<GLfloat, 3> surfacePoint =
-          evaluateBezierSurface3DFromBasisWeights(columnBlendingWeights,
+          evaluateSurfaceFromBasisWeights3D(columnBlendingWeights,
               rowBlendingWeights, bezierSurfaceControlPoints);
 
       bezierSurfaceSurfacePoints.emplace_back(surfacePoint);

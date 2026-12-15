@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <iostream>
 #include <span>
-#include <vector>
 
 double binomialCoefficient(std::size_t totalItems, std::size_t chosenItems) {
   if (chosenItems > totalItems) {
@@ -17,7 +16,7 @@ double binomialCoefficient(std::size_t totalItems, std::size_t chosenItems) {
     chosenItems = totalItems - chosenItems;
   }
 
-  long double result = 1.0;
+  long double result = 1.0L;
   for (std::size_t factorIndex = 1; factorIndex <= chosenItems; factorIndex++) {
     result *= static_cast<long double>(totalItems - chosenItems + factorIndex);
     result /= static_cast<long double>(factorIndex);
@@ -39,24 +38,24 @@ GLfloat bernstein(
           static_cast<double>(degreeOfCurve - polynomialIndex)));
 }
 
-std::array<GLfloat, 3> evaluateBezierCurve3D(GLfloat parameter,
-    std::size_t degreeOfCurve,
+std::array<GLfloat, 3> evaluateCurveFromBasisWeights3D(
+    std::span<const GLfloat> blendingWeights,
     std::span<const std::array<GLfloat, 3>> controlPoints) {
-  assert(controlPoints.size() >= degreeOfCurve + 1 &&
-         "Control point count is smaller than Bezier curve degree + 1.");
+  assert(controlPoints.size() >= blendingWeights.size() &&
+         "Control point count is smaller than curve basis weight count.");
   std::array<GLfloat, 3> curvePoint = {0.0f, 0.0f, 0.0f};
-  for (std::size_t polynomialIndex = 0; polynomialIndex <= degreeOfCurve;
-      polynomialIndex++) {
-    GLfloat blendingWeight =
-        bernstein(polynomialIndex, degreeOfCurve, parameter);
-    curvePoint[0] += controlPoints[polynomialIndex][0] * blendingWeight;
-    curvePoint[1] += controlPoints[polynomialIndex][1] * blendingWeight;
-    curvePoint[2] += controlPoints[polynomialIndex][2] * blendingWeight;
+  for (std::size_t basisIndex = 0; basisIndex < blendingWeights.size();
+      basisIndex++) {
+    GLfloat blendingWeight = blendingWeights[basisIndex];
+    const std::array<GLfloat, 3> &controlPoint = controlPoints[basisIndex];
+    curvePoint[0] += controlPoint[0] * blendingWeight;
+    curvePoint[1] += controlPoint[1] * blendingWeight;
+    curvePoint[2] += controlPoint[2] * blendingWeight;
   }
   return curvePoint;
 }
 
-std::array<GLfloat, 3> evaluateBezierSurface3DFromBasisWeights(
+std::array<GLfloat, 3> evaluateSurfaceFromBasisWeights3D(
     std::span<const GLfloat> columnBlendingWeights,
     std::span<const GLfloat> rowBlendingWeights,
     std::span<const std::array<GLfloat, 3>> controlPoints) {
@@ -87,27 +86,6 @@ std::array<GLfloat, 3> evaluateBezierSurface3DFromBasisWeights(
   return surfacePoint;
 }
 
-std::array<GLfloat, 3> evaluateBezierSurface3D(GLfloat columnParameter,
-    GLfloat rowParameter, std::size_t columnDegree, std::size_t rowDegree,
-    std::span<const std::array<GLfloat, 3>> controlPoints) {
-  std::vector<GLfloat> rowBlendingWeights(rowDegree + 1);
-  for (std::size_t rowBasisIndex = 0; rowBasisIndex <= rowDegree;
-      rowBasisIndex++) {
-    rowBlendingWeights[rowBasisIndex] =
-        bernstein(rowBasisIndex, rowDegree, rowParameter);
-  }
-
-  std::vector<GLfloat> columnBlendingWeights(columnDegree + 1);
-  for (std::size_t columnBasisIndex = 0; columnBasisIndex <= columnDegree;
-      columnBasisIndex++) {
-    columnBlendingWeights[columnBasisIndex] =
-        bernstein(columnBasisIndex, columnDegree, columnParameter);
-  }
-
-  return evaluateBezierSurface3DFromBasisWeights(
-      columnBlendingWeights, rowBlendingWeights, controlPoints);
-}
-
 GLfloat cubicBSplineBasis(std::size_t basisIndex, GLfloat parameter) {
   switch (basisIndex) {
   case 0:
@@ -128,22 +106,4 @@ GLfloat cubicBSplineBasis(std::size_t basisIndex, GLfloat parameter) {
     assert(false && "Invalid basis index in cubicBSplineBasis.");
     return 0.0f;
   }
-}
-
-std::array<GLfloat, 3> evaluateCubicBSplineCurve3D(
-    GLfloat parameter, std::span<const std::array<GLfloat, 3>> controlPoints) {
-  assert(controlPoints.size() >= 4 &&
-         "Cubic B-spline segment requires at least 4 control points.");
-  std::array<GLfloat, 3> curvePoint = {0.0f, 0.0f, 0.0f};
-
-  for (std::size_t basisIndex = 0; basisIndex < 4; basisIndex++) {
-    GLfloat blendingWeight = cubicBSplineBasis(basisIndex, parameter);
-    const std::array<GLfloat, 3> &controlPoint = controlPoints[basisIndex];
-
-    curvePoint[0] += controlPoint[0] * blendingWeight;
-    curvePoint[1] += controlPoint[1] * blendingWeight;
-    curvePoint[2] += controlPoint[2] * blendingWeight;
-  }
-
-  return curvePoint;
 }

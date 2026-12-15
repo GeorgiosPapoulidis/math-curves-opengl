@@ -215,45 +215,24 @@ void bezierSurfacePaint() {
 
   // Draw surface
   if (displaySurfaceAsSurface) {
-    glBegin(GL_QUADS);
     for (std::size_t rowIndex = 0;
         rowIndex < BEZIER_SURFACE_NUMBER_OF_ROW_POINTS - 1; rowIndex++) {
+      glBegin(GL_QUAD_STRIP);
       for (std::size_t columnIndex = 0;
-          columnIndex < BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS - 1;
-          columnIndex++) {
-        // Calculate indices for the 4 neighbouring Quad points
-        std::size_t quadPointIndex1 =
-            rowIndex * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS + columnIndex;
-        std::size_t quadPointIndex2 =
-            rowIndex * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
-            (columnIndex + 1);
-        std::size_t quadPointIndex3 =
-            (rowIndex + 1) * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
-            (columnIndex + 1);
-        std::size_t quadPointIndex4 =
+          columnIndex < BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS; columnIndex++) {
+        std::size_t nextRowPointIndex =
             (rowIndex + 1) * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
             columnIndex;
+        std::size_t currentRowPointIndex =
+            rowIndex * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS + columnIndex;
 
-        const std::array<GLfloat, 3> &quadPoint1 =
-            bezierSurfaceSurfacePoints[quadPointIndex1];
-        const std::array<GLfloat, 3> &quadPoint2 =
-            bezierSurfaceSurfacePoints[quadPointIndex2];
-        const std::array<GLfloat, 3> &quadPoint3 =
-            bezierSurfaceSurfacePoints[quadPointIndex3];
-        const std::array<GLfloat, 3> &quadPoint4 =
-            bezierSurfaceSurfacePoints[quadPointIndex4];
-
-        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex1].data());
-        glVertex3fv(quadPoint1.data());
-        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex2].data());
-        glVertex3fv(quadPoint2.data());
-        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex3].data());
-        glVertex3fv(quadPoint3.data());
-        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex4].data());
-        glVertex3fv(quadPoint4.data());
+        glColor3fv(bezierSurfaceSurfaceColors[nextRowPointIndex].data());
+        glVertex3fv(bezierSurfaceSurfacePoints[nextRowPointIndex].data());
+        glColor3fv(bezierSurfaceSurfaceColors[currentRowPointIndex].data());
+        glVertex3fv(bezierSurfaceSurfacePoints[currentRowPointIndex].data());
       }
+      glEnd();
     }
-    glEnd();
   } else {
     glPointSize(SURFACE_SAMPLE_POINT_SIZE);
     glBegin(GL_POINTS);

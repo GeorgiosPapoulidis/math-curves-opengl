@@ -8,7 +8,13 @@ void initModelviewMatrices() {
   previousModelviewMatrices.fill(IDENTITY_MATRIX_GLDOUBLE);
 }
 
-void moveCamera(float translationX, float translationY, float translationZ) {
+void resetCurrentCamera() {
+  modelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
+  previousModelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
+}
+
+void moveCamera(
+    GLfloat translationX, GLfloat translationY, GLfloat translationZ) {
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
@@ -21,8 +27,8 @@ void moveCamera(float translationX, float translationY, float translationZ) {
   glutPostRedisplay();
 }
 
-void rotateCamera(float angleDegrees, float rotationAxisX, float rotationAxisY,
-    float rotationAxisZ) {
+void rotateCamera(GLfloat angleDegrees, GLfloat rotationAxisX,
+    GLfloat rotationAxisY, GLfloat rotationAxisZ) {
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
