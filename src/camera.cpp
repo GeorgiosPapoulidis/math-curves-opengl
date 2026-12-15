@@ -1,6 +1,12 @@
 #include "camera.h"
 #include "config.h"
+#include "utils.h"
 #include <GL/freeglut.h>
+
+void initModelviewMatrices() {
+  modelviewMatrices.fill(IDENTITY_MATRIX_GLDOUBLE);
+  previousModelviewMatrices.fill(IDENTITY_MATRIX_GLDOUBLE);
+}
 
 void moveCamera(float translationX, float translationY, float translationZ) {
   glMatrixMode(GL_MODELVIEW);
@@ -8,23 +14,30 @@ void moveCamera(float translationX, float translationY, float translationZ) {
 
   glTranslatef(translationX, translationY, translationZ);
 
-  glMultMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glMultMatrixd(modelviewMatrices[currentQuestionID].data());
   glGetDoublev(
-      GL_MODELVIEW_MATRIX, modelviewMatricesMap[currentQuestionID].data());
+      GL_MODELVIEW_MATRIX, modelviewMatrices[currentQuestionID].data());
 
   glutPostRedisplay();
 }
 
-void rotateCamera(float angle, float aroundXNormalized, float aroundYNormalized,
-    float aroundZNormalized) {
+void rotateCamera(float angleDegrees, float rotationAxisX, float rotationAxisY,
+    float rotationAxisZ) {
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
-  glRotatef(angle, aroundXNormalized, aroundYNormalized, aroundZNormalized);
+  glRotatef(angleDegrees, rotationAxisX, rotationAxisY, rotationAxisZ);
 
-  glMultMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glMultMatrixd(modelviewMatrices[currentQuestionID].data());
   glGetDoublev(
-      GL_MODELVIEW_MATRIX, modelviewMatricesMap[currentQuestionID].data());
+      GL_MODELVIEW_MATRIX, modelviewMatrices[currentQuestionID].data());
 
   glutPostRedisplay();
+}
+
+void updateCameraDragAnchor(int windowX, int windowY) {
+  previousMouseWindowX = windowX;
+  previousMouseWindowY = getViewport()[3] - windowY;
+  previousModelviewMatrices[currentQuestionID] =
+      modelviewMatrices[currentQuestionID];
 }

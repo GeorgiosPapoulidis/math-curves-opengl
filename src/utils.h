@@ -1,27 +1,9 @@
 #pragma once
-#include "config.h"
 #include <GL/freeglut.h>
 #include <array>
+#include <cstddef>
+#include <optional>
 #include <vector>
-
-void initModelviewMatrices();
-
-void windowResized(int newWidth, int newHeight);
-
-void randomizeVectorValues(std::vector<std::array<GLfloat, 3>> &controlPoints,
-    size_t pointsNeeded, int dimensionsOfCurve);
-
-int getProjectedPointClosestToMouse(double maximumDistance,
-    const std::vector<std::array<GLfloat, 3>> &controlPoints, int windowX,
-    int windowY);
-
-void hsvToRgb(float hue, float saturation, float value, float &red,
-    float &green, float &blue);
-
-void applyBrightColor(const std::array<GLfloat, 3> &point);
-
-std::vector<std::array<GLfloat, 3>>
-getBezierSurfaceControlPointsDefaultPoints();
 
 inline std::array<GLint, 4> getViewport() {
   std::array<GLint, 4> viewport;
@@ -34,3 +16,23 @@ inline std::array<GLdouble, 16> getProjectionMatrix() {
   glGetDoublev(GL_PROJECTION_MATRIX, matrix.data());
   return matrix;
 }
+
+void windowResized(int newWidth, int newHeight);
+
+enum class RandomPointDimensions { TWO_D, THREE_D };
+
+bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
+    std::size_t pointsNeeded, RandomPointDimensions pointDimensions);
+
+std::optional<std::size_t> getProjectedPointClosestToMouse(
+    double maximumDistance,
+    const std::vector<std::array<GLfloat, 3>> &controlPoints, int windowX,
+    int windowY);
+
+std::array<GLfloat, 3> computeBrightColor(const std::array<GLfloat, 3> &point);
+
+std::vector<std::array<GLfloat, 3>>
+getBezierSurfaceControlPointsDefaultPoints();
+
+void applyDefaultBezierSurfaceCorners(
+    std::vector<std::array<GLfloat, 3>> &controlPoints);

@@ -1,9 +1,10 @@
 #pragma once
-#include "utils.h"
-#include <GL/freeglut.h>
-#include <array>
+
+void initModelviewMatrices();
 
 void moveCamera(float translationX, float translationY, float translationZ);
 
-void rotateCamera(float angle, float aroundXNormalized, float aroundYNormalized,
-    float aroundZNormalized);
+void rotateCamera(float angleDegrees, float rotationAxisX, float rotationAxisY,
+    float rotationAxisZ);
+
+void updateCameraDragAnchor(int windowX, int windowY);

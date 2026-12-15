@@ -1,241 +1,269 @@
 #include "paintings.h"
 #include "config.h"
-#include "utils.h"
 #include <GL/freeglut.h>
 #include <algorithm>
-#include <string>
+#include <array>
+#include <cstddef>
 
 void bezierSplinesPaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
-  glLoadMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
 
   glDepthFunc(GL_LEQUAL);
 
   // Change curve display mode
   if (displayCurvesAsLines) {
-    glLineWidth(2.0f);
-    glColor3f(0.0f, 1.0f, 0.0f);
+    glLineWidth(CURVE_LINE_WIDTH);
+    glColor3fv(CURVE_COLOR.data());
     glBegin(GL_LINE_STRIP);
   } else {
-    glPointSize(2.0f);
-    glColor3f(0.0f, 1.0f, 0.0f);
+    glPointSize(CURVE_POINT_SIZE);
+    glColor3fv(CURVE_COLOR.data());
     glBegin(GL_POINTS);
   }
 
   // Paint the curve first
   for (const std::array<GLfloat, 3> &curvePoint : bezierSplinesCurvePoints) {
-    glVertex3f(curvePoint[0], curvePoint[1], curvePoint[2]);
+    glVertex3fv(curvePoint.data());
   }
   glEnd();
 
-  // Paint the control points
+  // Paint the unselected control points
+  glColor3fv(CURVE_CONTROL_POINT_COLOR.data());
+  glPointSize(CURVE_CONTROL_POINT_SIZE);
+  glBegin(GL_POINTS);
   for (std::size_t controlPointIndex = 0;
       controlPointIndex < bezierSplinesControlPoints.size();
       controlPointIndex++) {
-    if (bezierSplinesSelectedPoint >= 0 &&
-        controlPointIndex ==
-            static_cast<std::size_t>(bezierSplinesSelectedPoint)) {
-      glColor3f(1.0f, 0.0f, 1.0f);
-      glPointSize(10.0f);
-      glBegin(GL_POINTS);
-      glVertex3f(bezierSplinesControlPoints.at(controlPointIndex)[0],
-          bezierSplinesControlPoints.at(controlPointIndex)[1],
-          bezierSplinesControlPoints.at(controlPointIndex)[2]);
-      glEnd();
-    } else {
-      glColor3f(0.0f, 0.0f, 1.0f);
-      glPointSize(5.0f);
-      glBegin(GL_POINTS);
-      glVertex3f(bezierSplinesControlPoints.at(controlPointIndex)[0],
-          bezierSplinesControlPoints.at(controlPointIndex)[1],
-          bezierSplinesControlPoints.at(controlPointIndex)[2]);
-      glEnd();
+    if (bezierSplinesSelectedPointIndex.has_value() &&
+        controlPointIndex == bezierSplinesSelectedPointIndex.value()) {
+      continue;
     }
+    const std::array<GLfloat, 3> &controlPoint =
+        bezierSplinesControlPoints[controlPointIndex];
+    glVertex3fv(controlPoint.data());
+  }
+  glEnd();
+
+  // Paint the selected control point on top
+  if (bezierSplinesSelectedPointIndex.has_value() &&
+      bezierSplinesSelectedPointIndex.value() <
+          bezierSplinesControlPoints.size()) {
+    const std::array<GLfloat, 3> &selectedPoint =
+        bezierSplinesControlPoints[bezierSplinesSelectedPointIndex.value()];
+    glColor3fv(CURVE_SELECTED_CONTROL_POINT_COLOR.data());
+    glPointSize(CURVE_SELECTED_CONTROL_POINT_SIZE);
+    glBegin(GL_POINTS);
+    glVertex3fv(selectedPoint.data());
+    glEnd();
   }
 }
 
 void closedBezierCurvePaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
-  glLoadMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
 
   glDepthFunc(GL_LEQUAL);
 
   // Change curve display mode
   if (displayCurvesAsLines) {
-    glLineWidth(2.0f);
-    glColor3f(0.0f, 1.0f, 0.0f);
+    glLineWidth(CURVE_LINE_WIDTH);
+    glColor3fv(CURVE_COLOR.data());
     glBegin(GL_LINE_STRIP);
   } else {
-    glPointSize(2.0f);
-    glColor3f(0.0f, 1.0f, 0.0f);
+    glPointSize(CURVE_POINT_SIZE);
+    glColor3fv(CURVE_COLOR.data());
     glBegin(GL_POINTS);
   }
 
   // Paint the curve first
   for (const std::array<GLfloat, 3> &curvePoint :
       closedBezierCurveCurvePoints) {
-    glVertex3f(curvePoint[0], curvePoint[1], curvePoint[2]);
+    glVertex3fv(curvePoint.data());
   }
   glEnd();
 
-  // Paint the control points
+  const bool skipClosingDuplicateFirstPoint =
+      closedBezierCurveControlPoints.size() ==
+      CLOSED_BEZIER_CURVE_TOTAL_CONTROL_POINTS;
+
+  // Paint the unselected control points
+  glColor3fv(CURVE_CONTROL_POINT_COLOR.data());
+  glPointSize(CURVE_CONTROL_POINT_SIZE);
+  glBegin(GL_POINTS);
   for (std::size_t controlPointIndex = 0;
       controlPointIndex < closedBezierCurveControlPoints.size();
       controlPointIndex++) {
-    if (closedBezierCurveSelectedPoint >= 0 &&
-        controlPointIndex ==
-            static_cast<std::size_t>(closedBezierCurveSelectedPoint)) {
-      glColor3f(1.0f, 0.0f, 1.0f);
-      glPointSize(10.0f);
-      glBegin(GL_POINTS);
-      glVertex3f(closedBezierCurveControlPoints.at(controlPointIndex)[0],
-          closedBezierCurveControlPoints.at(controlPointIndex)[1],
-          closedBezierCurveControlPoints.at(controlPointIndex)[2]);
-      glEnd();
-    } else {
-      glColor3f(0.0f, 0.0f, 1.0f);
-      glPointSize(5.0f);
-      glBegin(GL_POINTS);
-      glVertex3f(closedBezierCurveControlPoints.at(controlPointIndex)[0],
-          closedBezierCurveControlPoints.at(controlPointIndex)[1],
-          closedBezierCurveControlPoints.at(controlPointIndex)[2]);
-      glEnd();
+    if (controlPointIndex == 0 && skipClosingDuplicateFirstPoint) {
+      continue;
     }
+    if (closedBezierCurveSelectedPointIndex.has_value() &&
+        controlPointIndex == closedBezierCurveSelectedPointIndex.value()) {
+      continue;
+    }
+    const std::array<GLfloat, 3> &controlPoint =
+        closedBezierCurveControlPoints[controlPointIndex];
+    glVertex3fv(controlPoint.data());
+  }
+  glEnd();
+
+  // Paint the selected control point on top
+  if (closedBezierCurveSelectedPointIndex.has_value() &&
+      closedBezierCurveSelectedPointIndex.value() <
+          closedBezierCurveControlPoints.size()) {
+    const std::array<GLfloat, 3> &selectedPoint =
+        closedBezierCurveControlPoints[closedBezierCurveSelectedPointIndex
+                .value()];
+    glColor3fv(CURVE_SELECTED_CONTROL_POINT_COLOR.data());
+    glPointSize(CURVE_SELECTED_CONTROL_POINT_SIZE);
+    glBegin(GL_POINTS);
+    glVertex3fv(selectedPoint.data());
+    glEnd();
   }
 }
 
 void bSplinesPaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
-  glLoadMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
 
   glDepthFunc(GL_LEQUAL);
 
   // Change curve display mode
   if (displayCurvesAsLines) {
-    glLineWidth(2.0f);
-    glColor3f(0.0f, 1.0f, 0.0f);
+    glLineWidth(CURVE_LINE_WIDTH);
+    glColor3fv(CURVE_COLOR.data());
     glBegin(GL_LINE_STRIP);
   } else {
-    glPointSize(2.0f);
-    glColor3f(0.0f, 1.0f, 0.0f);
+    glPointSize(CURVE_POINT_SIZE);
+    glColor3fv(CURVE_COLOR.data());
     glBegin(GL_POINTS);
   }
 
   // Paint the curve
   for (const std::array<GLfloat, 3> &curvePoint : bSplinesCurvePoints) {
-    glVertex3f(curvePoint[0], curvePoint[1], curvePoint[2]);
+    glVertex3fv(curvePoint.data());
   }
   glEnd();
 
-  // Paint the control points
+  // Paint the unselected control points
+  glColor3fv(CURVE_CONTROL_POINT_COLOR.data());
+  glPointSize(CURVE_CONTROL_POINT_SIZE);
+  glBegin(GL_POINTS);
   for (std::size_t controlPointIndex = 0;
       controlPointIndex < bSplinesControlPoints.size(); controlPointIndex++) {
-    if (bSplinesSelectedPoint >= 0 &&
-        controlPointIndex == static_cast<std::size_t>(bSplinesSelectedPoint)) {
-      glColor3f(1.0f, 0.0f, 1.0f);
-      glPointSize(10.0f);
-      glBegin(GL_POINTS);
-      glVertex3f(bSplinesControlPoints.at(controlPointIndex)[0],
-          bSplinesControlPoints.at(controlPointIndex)[1],
-          bSplinesControlPoints.at(controlPointIndex)[2]);
-      glEnd();
-    } else {
-      glColor3f(0.0f, 0.0f, 1.0f);
-      glPointSize(5.0f);
-      glBegin(GL_POINTS);
-      glVertex3f(bSplinesControlPoints.at(controlPointIndex)[0],
-          bSplinesControlPoints.at(controlPointIndex)[1],
-          bSplinesControlPoints.at(controlPointIndex)[2]);
-      glEnd();
+    if (bSplinesSelectedPointIndex.has_value() &&
+        controlPointIndex == bSplinesSelectedPointIndex.value()) {
+      continue;
     }
+    const std::array<GLfloat, 3> &controlPoint =
+        bSplinesControlPoints[controlPointIndex];
+    glVertex3fv(controlPoint.data());
+  }
+  glEnd();
+
+  // Paint the selected control point on top
+  if (bSplinesSelectedPointIndex.has_value() &&
+      bSplinesSelectedPointIndex.value() < bSplinesControlPoints.size()) {
+    const std::array<GLfloat, 3> &selectedPoint =
+        bSplinesControlPoints[bSplinesSelectedPointIndex.value()];
+    glColor3fv(CURVE_SELECTED_CONTROL_POINT_COLOR.data());
+    glPointSize(CURVE_SELECTED_CONTROL_POINT_SIZE);
+    glBegin(GL_POINTS);
+    glVertex3fv(selectedPoint.data());
+    glEnd();
   }
 }
 
 void bezierSurfacePaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
-  glLoadMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
 
-  // Print corner control points
-  glPointSize(10.0f);
-  glColor3f(1.0f, 0.0f, 1.0f);
+  glDepthFunc(GL_LEQUAL);
 
-  int cornerTopLeft = 0;
-  int cornerTopRight = BEZIER_SURFACE_DEGREE_OF_U_PARAMETER;
-  int cornerBottomLeft = BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
-                         (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1);
-  int cornerBottomRight = BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
-                              (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1) +
-                          BEZIER_SURFACE_DEGREE_OF_U_PARAMETER;
-
-  int corners[4] = {
-      cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight};
-
+  // Draw corner control points
+  glPointSize(SURFACE_CORNER_CONTROL_POINT_SIZE);
+  glColor3fv(SURFACE_CORNER_CONTROL_POINT_COLOR.data());
   glBegin(GL_POINTS);
-  for (int index : corners) {
-    glVertex3f(bezierSurfaceControlPoints.at(index)[0],
-        bezierSurfaceControlPoints.at(index)[1],
-        bezierSurfaceControlPoints.at(index)[2]);
+  for (std::size_t cornerIndex : BEZIER_SURFACE_CORNER_INDICES) {
+    const std::array<GLfloat, 3> &cornerPoint =
+        bezierSurfaceControlPoints[cornerIndex];
+    glVertex3fv(cornerPoint.data());
   }
   glEnd();
 
-  // Print the rest of the control points
-  glPointSize(4.0f);
-  glColor3f(1.0f, 0.0f, 0.0f);
+  // Draw the rest of the control points
+  glPointSize(SURFACE_INTERIOR_CONTROL_POINT_SIZE);
+  glColor3fv(SURFACE_INTERIOR_CONTROL_POINT_COLOR.data());
   glBegin(GL_POINTS);
-
-  for (std::size_t i = 0; i < bezierSurfaceControlPoints.size(); ++i) {
-    if (std::find(std::begin(corners), std::end(corners), i) !=
-        std::end(corners)) {
+  for (std::size_t controlPointIndex = 0;
+      controlPointIndex < bezierSurfaceControlPoints.size();
+      controlPointIndex++) {
+    if (std::find(BEZIER_SURFACE_CORNER_INDICES.begin(),
+            BEZIER_SURFACE_CORNER_INDICES.end(),
+            controlPointIndex) != BEZIER_SURFACE_CORNER_INDICES.end()) {
       continue;
     }
-    glVertex3f(bezierSurfaceControlPoints.at(i)[0],
-        bezierSurfaceControlPoints.at(i)[1],
-        bezierSurfaceControlPoints.at(i)[2]);
+    const std::array<GLfloat, 3> &controlPoint =
+        bezierSurfaceControlPoints[controlPointIndex];
+    glVertex3fv(controlPoint.data());
   }
   glEnd();
 
-  // Print surface
-
+  // Draw surface
   if (displaySurfaceAsSurface) {
     glBegin(GL_QUADS);
-    for (int j = 0; j < BEZIER_SURFACE_HEIGHT_POINTS - 1; j++) {
-      for (int i = 0; i < BEZIER_SURFACE_WIDTH_POINTS - 1; i++) {
+    for (std::size_t rowIndex = 0;
+        rowIndex < BEZIER_SURFACE_NUMBER_OF_ROW_POINTS - 1; rowIndex++) {
+      for (std::size_t columnIndex = 0;
+          columnIndex < BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS - 1;
+          columnIndex++) {
         // Calculate indices for the 4 neighbouring Quad points
-        int quadPointIndex1 = j * BEZIER_SURFACE_WIDTH_POINTS + i;
-        int quadPointIndex2 = j * BEZIER_SURFACE_WIDTH_POINTS + (i + 1);
-        int quadPointIndex3 = (j + 1) * BEZIER_SURFACE_WIDTH_POINTS + (i + 1);
-        int quadPointIndex4 = (j + 1) * BEZIER_SURFACE_WIDTH_POINTS + i;
+        std::size_t quadPointIndex1 =
+            rowIndex * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS + columnIndex;
+        std::size_t quadPointIndex2 =
+            rowIndex * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
+            (columnIndex + 1);
+        std::size_t quadPointIndex3 =
+            (rowIndex + 1) * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
+            (columnIndex + 1);
+        std::size_t quadPointIndex4 =
+            (rowIndex + 1) * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
+            columnIndex;
 
-        const std::array<GLfloat, 3> &p0 =
-            bezierSurfaceCurvePoints[quadPointIndex1];
-        const std::array<GLfloat, 3> &p1 =
-            bezierSurfaceCurvePoints[quadPointIndex2];
-        const std::array<GLfloat, 3> &p2 =
-            bezierSurfaceCurvePoints[quadPointIndex3];
-        const std::array<GLfloat, 3> &p3 =
-            bezierSurfaceCurvePoints[quadPointIndex4];
+        const std::array<GLfloat, 3> &quadPoint1 =
+            bezierSurfaceSurfacePoints[quadPointIndex1];
+        const std::array<GLfloat, 3> &quadPoint2 =
+            bezierSurfaceSurfacePoints[quadPointIndex2];
+        const std::array<GLfloat, 3> &quadPoint3 =
+            bezierSurfaceSurfacePoints[quadPointIndex3];
+        const std::array<GLfloat, 3> &quadPoint4 =
+            bezierSurfaceSurfacePoints[quadPointIndex4];
 
-        applyBrightColor(p0);
-        glVertex3f(p0[0], p0[1], p0[2]);
-        applyBrightColor(p1);
-        glVertex3f(p1[0], p1[1], p1[2]);
-        applyBrightColor(p2);
-        glVertex3f(p2[0], p2[1], p2[2]);
-        applyBrightColor(p3);
-        glVertex3f(p3[0], p3[1], p3[2]);
+        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex1].data());
+        glVertex3fv(quadPoint1.data());
+        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex2].data());
+        glVertex3fv(quadPoint2.data());
+        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex3].data());
+        glVertex3fv(quadPoint3.data());
+        glColor3fv(bezierSurfaceSurfaceColors[quadPointIndex4].data());
+        glVertex3fv(quadPoint4.data());
       }
     }
     glEnd();
   } else {
-    glPointSize(2.0f);
+    glPointSize(SURFACE_SAMPLE_POINT_SIZE);
     glBegin(GL_POINTS);
-    for (const std::array<GLfloat, 3> &p : bezierSurfaceCurvePoints) {
-      applyBrightColor(p);
-      glVertex3f(p[0], p[1], p[2]);
+    for (std::size_t surfacePointIndex = 0;
+        surfacePointIndex < bezierSurfaceSurfacePoints.size();
+        surfacePointIndex++) {
+      const std::array<GLfloat, 3> &surfacePoint =
+          bezierSurfaceSurfacePoints[surfacePointIndex];
+      glColor3fv(bezierSurfaceSurfaceColors[surfacePointIndex].data());
+      glVertex3fv(surfacePoint.data());
     }
     glEnd();
   }

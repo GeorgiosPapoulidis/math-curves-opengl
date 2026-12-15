@@ -1,23 +1,23 @@
 #include "config.h"
-#include <GL/freeglut.h>
-#include <array>
-#include <map>
-#include <random>
-#include <vector>
 
-std::map<int, std::array<GLdouble, 16>> modelviewMatricesMap;
-std::map<int, std::array<GLdouble, 16>> modelviewOldMatricesMap;
+std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT> modelviewMatrices;
+std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
+    previousModelviewMatrices;
 
 std::mt19937 globalRNG(std::random_device{}());
-std::uniform_real_distribution<GLfloat> globalNormalizedGLfloatDistribution(
-    0.0f, 1.0f);
+std::uniform_real_distribution<double> globalNormalizedGLfloatDistribution(
+    0.0, 1.0);
 
-std::map<int, int> rightClickMenuIDsMap;
+std::array<int, QUESTION_ID_COUNT> rightClickMenuIDs;
 
-int currentQuestionID = INITIAL_PROJECT_QUESTION;
+QuestionID currentQuestionID = INITIAL_PROJECT_QUESTION_ID;
 
-bool leftButtonHeldDown = false;
-bool zButtonHeldDown = false;
+bool leftMouseButtonHeldDown = false;
+bool zKeyHeldDown = false;
+bool leftShiftKeyHeldDown = false;
+bool rightShiftKeyHeldDown = false;
+bool leftCtrlKeyHeldDown = false;
+bool rightCtrlKeyHeldDown = false;
 int keyboardModifiers = 0;
 
 int previousMouseWindowX = -1;
@@ -26,20 +26,21 @@ int previousMouseWindowY = -1;
 bool displayCurvesAsLines = DEFAULT_DISPLAY_CURVES_AS_LINES;
 bool displaySurfaceAsSurface = DEFAULT_DISPLAY_SURFACE_AS_SURFACE;
 
-int bezierSplinesSelectedPoint = -1;
+std::optional<std::size_t> bezierSplinesSelectedPointIndex = std::nullopt;
 bool bezierSplinesCreatingNewPoint = false;
 std::vector<std::array<GLfloat, 3>> bezierSplinesControlPoints;
 std::vector<std::array<GLfloat, 3>> bezierSplinesCurvePoints;
 
-int closedBezierCurveSelectedPoint = -1;
+std::optional<std::size_t> closedBezierCurveSelectedPointIndex = std::nullopt;
 bool closedBezierCurveCreatingNewPoint = false;
 std::vector<std::array<GLfloat, 3>> closedBezierCurveControlPoints;
 std::vector<std::array<GLfloat, 3>> closedBezierCurveCurvePoints;
 
-int bSplinesSelectedPoint = -1;
+std::optional<std::size_t> bSplinesSelectedPointIndex = std::nullopt;
 bool bSplinesCreatingNewPoint = false;
 std::vector<std::array<GLfloat, 3>> bSplinesControlPoints;
 std::vector<std::array<GLfloat, 3>> bSplinesCurvePoints;
 
 std::vector<std::array<GLfloat, 3>> bezierSurfaceControlPoints;
-std::vector<std::array<GLfloat, 3>> bezierSurfaceCurvePoints;
+std::vector<std::array<GLfloat, 3>> bezierSurfaceSurfacePoints;
+std::vector<std::array<GLfloat, 3>> bezierSurfaceSurfaceColors;

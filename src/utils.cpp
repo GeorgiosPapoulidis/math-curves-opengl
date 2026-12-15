@@ -3,106 +3,20 @@
 #include <GL/freeglut.h>
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cmath>
+#include <cstddef>
+#include <iostream>
+#include <numbers>
+#include <optional>
 #include <vector>
 
-void initModelviewMatrices() {
-  for (int questionID : allQuestionIDs) {
-    modelviewMatricesMap[questionID] = identityMatrixGLdouble;
-    modelviewOldMatricesMap[questionID] = identityMatrixGLdouble;
-  }
-}
-
-void windowResized(int newWidth, int newHeight) {
-  glViewport(0, 0, newWidth, newHeight);
-
-  glMatrixMode(GL_PROJECTION);
-  glLoadIdentity();
-
-  double halfWidth = newWidth / 2.0;
-  double halfHeight = newHeight / 2.0;
-
-  glOrtho(-halfWidth, halfWidth, -halfHeight, halfHeight,
-      -std::max(newWidth, newHeight) / 2.0f,
-      std::max(newWidth, newHeight) / 2.0f);
-}
-
-void randomizeVectorValues(std::vector<std::array<GLfloat, 3>> &controlPoints,
-    size_t pointsNeeded, int dimensionsOfCurve) {
-  controlPoints.resize(pointsNeeded);
-
-  std::array<GLdouble, 16> modelviewMatrix =
-      modelviewMatricesMap[currentQuestionID];
-  std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
-  std::array<GLint, 4> viewport = getViewport();
-
-  for (size_t i = 0; i < pointsNeeded; i++) {
-    // Get random point that is inside the visible area
-    GLdouble randomPercentWithMarginX =
-        0.2 + (globalNormalizedGLfloatDistribution(globalRNG) * 0.6);
-    GLdouble randomPercentWithMarginY =
-        0.2 + (globalNormalizedGLfloatDistribution(globalRNG) * 0.6);
-    GLdouble randomPercentWithMarginZ =
-        0.2 + (globalNormalizedGLfloatDistribution(globalRNG) * 0.6);
-
-    GLdouble windowX = viewport[0] + (randomPercentWithMarginX * viewport[2]);
-    GLdouble windowY = viewport[1] + (randomPercentWithMarginY * viewport[3]);
-    GLdouble windowZ = randomPercentWithMarginZ;
-
-    if (dimensionsOfCurve == 2) {
-      windowZ = 0.5;
-    }
-
-    // Translate the random point from the camera space to the world space
-    GLdouble worldX, worldY, worldZ;
-    gluUnProject(windowX, windowY, windowZ, modelviewMatrix.data(),
-        projectionMatrix.data(), viewport.data(), &worldX, &worldY, &worldZ);
-
-    controlPoints[i] = {static_cast<GLfloat>(worldX),
-        static_cast<GLfloat>(worldY), static_cast<GLfloat>(worldZ)};
-  }
-}
-
-int getProjectedPointClosestToMouse(double maximumDistance,
-    const std::vector<std::array<GLfloat, 3>> &controlPoints, int windowX,
-    int windowY) {
-  int closestPointIndex = -1;
-  double shortestDistance = maximumDistance;
-
-  std::array<GLdouble, 16> modelviewMatrix =
-      modelviewMatricesMap[currentQuestionID];
-  std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
-  std::array<GLint, 4> viewport = getViewport();
-
-  for (size_t i = 0; i < controlPoints.size(); i++) {
-    GLdouble windowPointProjectionX, windowPointProjectionY,
-        windowPointProjectionZ;
-
-    gluProject((GLdouble)controlPoints[i][0], (GLdouble)controlPoints[i][1],
-        (GLdouble)controlPoints[i][2], modelviewMatrix.data(),
-        projectionMatrix.data(), viewport.data(), &windowPointProjectionX,
-        &windowPointProjectionY, &windowPointProjectionZ);
-
-    double currentDistance =
-        std::sqrt(((double)windowX - windowPointProjectionX) *
-                      ((double)windowX - windowPointProjectionX) +
-                  ((double)windowY - windowPointProjectionY) *
-                      ((double)windowY - windowPointProjectionY));
-
-    if (currentDistance <= shortestDistance) {
-      shortestDistance = currentDistance;
-      closestPointIndex = (int)i;
-    }
-  }
-
-  return closestPointIndex;
-}
-
-void hsvToRgb(float hue, float saturation, float value, float &red,
+static void hsvToRgb(float hue, float saturation, float value, float &red,
     float &green, float &blue) {
   hue = std::fmod(hue, 360.0f);
-  if (hue < 0.0f)
+  if (hue < 0.0f) {
     hue += 360.0f;
+  }
 
   float chroma = value * saturation;
   float secondLargestComponent =
@@ -144,18 +58,143 @@ void hsvToRgb(float hue, float saturation, float value, float &red,
   blue = bluePrime + brightnessOffset;
 }
 
-void applyBrightColor(const std::array<GLfloat, 3> &point) {
-  float x = point[0];
-  float y = point[1];
-  float z = point[2];
+static std::array<std::array<GLfloat, 3>, 4> computeDefaultBezierSurfaceCorners(
+    float viewportWidth, float viewportHeight, float minimumViewportDimension) {
+  return {{
+      {-1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
+          1.5f / 5 * minimumViewportDimension},
+      {-1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
+          -1.5f / 5 * minimumViewportDimension},
+      {1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
+          1.5f / 5 * minimumViewportDimension},
+      {1.5f / 5 * viewportWidth, -1.5f / 5 * viewportHeight,
+          -1.5f / 5 * minimumViewportDimension},
+  }};
+}
+
+void windowResized(int newWidth, int newHeight) {
+  if (newWidth <= 0 || newHeight <= 0) {
+    return;
+  }
+
+  glViewport(0, 0, newWidth, newHeight);
+
+  glMatrixMode(GL_PROJECTION);
+  glLoadIdentity();
+
+  double halfWidth = newWidth / 2.0;
+  double halfHeight = newHeight / 2.0;
+  double halfDepth = std::max(halfWidth, halfHeight);
+
+  glOrtho(
+      -halfWidth, halfWidth, -halfHeight, halfHeight, -halfDepth, halfDepth);
+}
+
+bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
+    std::size_t pointsNeeded, RandomPointDimensions pointDimensions) {
+  std::vector<std::array<GLfloat, 3>> newControlPoints(pointsNeeded);
+
+  std::array<GLdouble, 16> modelviewMatrix =
+      modelviewMatrices[currentQuestionID];
+  std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
+  std::array<GLint, 4> viewport = getViewport();
+
+  for (std::size_t pointIndex = 0; pointIndex < pointsNeeded; pointIndex++) {
+    // Get random point that is inside the visible area
+    GLdouble randomPercentWithMarginX =
+        RANDOM_POINT_VIEWPORT_MARGIN +
+        (globalNormalizedGLfloatDistribution(globalRNG) *
+            RANDOM_POINT_VIEWPORT_SPAN);
+    GLdouble randomPercentWithMarginY =
+        RANDOM_POINT_VIEWPORT_MARGIN +
+        (globalNormalizedGLfloatDistribution(globalRNG) *
+            RANDOM_POINT_VIEWPORT_SPAN);
+    GLdouble randomPercentWithMarginZ =
+        RANDOM_POINT_VIEWPORT_MARGIN +
+        (globalNormalizedGLfloatDistribution(globalRNG) *
+            RANDOM_POINT_VIEWPORT_SPAN);
+
+    GLdouble windowX = viewport[0] + (randomPercentWithMarginX * viewport[2]);
+    GLdouble windowY = viewport[1] + (randomPercentWithMarginY * viewport[3]);
+    GLdouble windowZ = randomPercentWithMarginZ;
+
+    if (pointDimensions == RandomPointDimensions::TWO_D) {
+      windowZ = 0.5;
+    }
+
+    // Translate the random point from the camera space to the world space
+    GLdouble worldX, worldY, worldZ;
+    if (gluUnProject(windowX, windowY, windowZ, modelviewMatrix.data(),
+            projectionMatrix.data(), viewport.data(), &worldX, &worldY,
+            &worldZ) == GL_FALSE) {
+      std::cerr << "Failed to unproject random control point.\n";
+      return false;
+    }
+
+    newControlPoints[pointIndex] = {static_cast<GLfloat>(worldX),
+        static_cast<GLfloat>(worldY), static_cast<GLfloat>(worldZ)};
+  }
+
+  controlPoints = std::move(newControlPoints);
+  return true;
+}
+
+std::optional<std::size_t> getProjectedPointClosestToMouse(
+    double maximumDistance,
+    const std::vector<std::array<GLfloat, 3>> &controlPoints, int windowX,
+    int windowY) {
+  assert(maximumDistance >= 0.0 &&
+         "Maximum point selection distance cannot be negative.");
+  std::optional<std::size_t> closestPointIndex = std::nullopt;
+  double shortestDistanceSquared = maximumDistance * maximumDistance;
+
+  std::array<GLdouble, 16> modelviewMatrix =
+      modelviewMatrices[currentQuestionID];
+  std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
+  std::array<GLint, 4> viewport = getViewport();
+
+  for (std::size_t controlPointIndex = 0;
+      controlPointIndex < controlPoints.size(); controlPointIndex++) {
+    GLdouble windowPointProjectionX, windowPointProjectionY,
+        windowPointProjectionZ;
+
+    if (gluProject(static_cast<GLdouble>(controlPoints[controlPointIndex][0]),
+            static_cast<GLdouble>(controlPoints[controlPointIndex][1]),
+            static_cast<GLdouble>(controlPoints[controlPointIndex][2]),
+            modelviewMatrix.data(), projectionMatrix.data(), viewport.data(),
+            &windowPointProjectionX, &windowPointProjectionY,
+            &windowPointProjectionZ) == GL_FALSE) {
+      std::cerr << "Failed to project control point while finding closest "
+                   "point to mouse.\n";
+      return std::nullopt;
+    }
+
+    double deltaX = static_cast<double>(windowX) - windowPointProjectionX;
+    double deltaY = static_cast<double>(windowY) - windowPointProjectionY;
+    double currentDistanceSquared = deltaX * deltaX + deltaY * deltaY;
+
+    if (currentDistanceSquared <= shortestDistanceSquared) {
+      shortestDistanceSquared = currentDistanceSquared;
+      closestPointIndex = controlPointIndex;
+    }
+  }
+
+  return closestPointIndex;
+}
+
+std::array<GLfloat, 3> computeBrightColor(const std::array<GLfloat, 3> &point) {
+  float pointX = point[0];
+  float pointY = point[1];
+  float pointZ = point[2];
 
   // Color changes as the point rotates around the Z axis.
-  float hue = std::atan2(y, x) * 180.0f / M_PI;
-  if (hue < 0.0f)
+  float hue = std::atan2(pointY, pointX) * 180.0f / std::numbers::pi_v<float>;
+  if (hue < 0.0f) {
     hue += 360.0f;
+  }
 
-  // Give points at different depths slightly different colors
-  hue += z * 2;
+  // Give points at different depths gradually different colors
+  hue += pointZ * SURFACE_DEPTH_HUE_MULTIPLIER;
 
   float red;
   float green;
@@ -163,40 +202,77 @@ void applyBrightColor(const std::array<GLfloat, 3> &point) {
 
   hsvToRgb(hue, 1.0f, 1.0f, red, green, blue);
 
-  glColor3f(red, green, blue);
+  return {red, green, blue};
 }
 
 std::vector<std::array<GLfloat, 3>>
 getBezierSurfaceControlPointsDefaultPoints() {
-  GLint viewport[4];
-  glGetIntegerv(GL_VIEWPORT, viewport);
-  float width = static_cast<float>(viewport[2]);
-  float height = static_cast<float>(viewport[3]);
-  float minDim = std::min(width, height);
+  static_assert(
+      BEZIER_SURFACE_COLUMN_DEGREE == 3 && BEZIER_SURFACE_ROW_DEGREE == 3,
+      "Update getBezierSurfaceControlPointsDefaultPoints() when changing "
+      "Bezier surface degrees.");
+  const std::array<GLint, 4> viewport = getViewport();
+  float viewportWidth = static_cast<float>(viewport[2]);
+  float viewportHeight = static_cast<float>(viewport[3]);
+  float minimumViewportDimension = std::min(viewportWidth, viewportHeight);
+  const std::array<std::array<GLfloat, 3>, 4> corners =
+      computeDefaultBezierSurfaceCorners(
+          viewportWidth, viewportHeight, minimumViewportDimension);
 
   return std::vector<std::array<GLfloat, 3>>{
-      // Row 0 (low Y)
-      {-1.5f / 5 * height, -1.5f / 5 * width, 1.5f / 5 * minDim}, // corner
-      {-1.5f / 5 * height, -0.5f / 5 * width, 0.0f / 5 * minDim},
-      {-1.0f / 5 * height, 0.5f / 5 * width, -1.0f / 5 * minDim},
-      {-1.5f / 5 * height, -1.5f / 5 * width, -1.5f / 5 * minDim}, // corner
+      // Row 0 (low X)
+      corners[0],
+      {-1.5f / 5 * viewportWidth, -0.5f / 5 * viewportHeight,
+          0.0f / 5 * minimumViewportDimension},
+      {-1.0f / 5 * viewportWidth, 0.5f / 5 * viewportHeight,
+          -1.0f / 5 * minimumViewportDimension},
+      corners[1],
 
       // Row 1
-      {-0.5f / 5 * height, -1.0f / 5 * width, 0.5f / 5 * minDim},
-      {-0.5f / 5 * height, 0.0f / 5 * width, -0.5f / 5 * minDim},
-      {0.5f / 5 * height, 1.0f / 5 * width, 0.0f / 5 * minDim},
-      {-1.0f / 5 * height, -1.0f / 5 * width, -1.0f / 5 * minDim},
+      {-0.5f / 5 * viewportWidth, -1.0f / 5 * viewportHeight,
+          0.5f / 5 * minimumViewportDimension},
+      {-0.5f / 5 * viewportWidth, 0.0f / 5 * viewportHeight,
+          -0.5f / 5 * minimumViewportDimension},
+      {0.5f / 5 * viewportWidth, 1.0f / 5 * viewportHeight,
+          0.0f / 5 * minimumViewportDimension},
+      {-1.0f / 5 * viewportWidth, -1.0f / 5 * viewportHeight,
+          -1.0f / 5 * minimumViewportDimension},
 
       // Row 2
-      {0.5f / 5 * height, -1.0f / 5 * width, -0.5f / 5 * minDim},
-      {0.5f / 5 * height, 0.0f / 5 * width, 0.5f / 5 * minDim},
-      {1.0f / 5 * height, 1.0f / 5 * width, -1.0f / 5 * minDim},
-      {-1.0f / 5 * height, 0.0f / 5 * width, 0.0f / 5 * minDim},
+      {0.5f / 5 * viewportWidth, -1.0f / 5 * viewportHeight,
+          -0.5f / 5 * minimumViewportDimension},
+      {0.5f / 5 * viewportWidth, 0.0f / 5 * viewportHeight,
+          0.5f / 5 * minimumViewportDimension},
+      {1.0f / 5 * viewportWidth, 1.0f / 5 * viewportHeight,
+          -1.0f / 5 * minimumViewportDimension},
+      {-1.0f / 5 * viewportWidth, 0.0f / 5 * viewportHeight,
+          0.0f / 5 * minimumViewportDimension},
 
-      // Row 3 (high Y)
-      {1.5f / 5 * height, -1.5f / 5 * width, 1.5f / 5 * minDim}, // corner
-      {1.5f / 5 * height, -0.5f / 5 * width, 0.0f / 5 * minDim},
-      {0.5f / 5 * height, 0.5f / 5 * width, -0.5f / 5 * minDim},
-      {1.5f / 5 * height, -1.5f / 5 * width, -1.5f / 5 * minDim} // corner
+      // Row 3 (high X)
+      corners[2],
+      {1.5f / 5 * viewportWidth, -0.5f / 5 * viewportHeight,
+          0.0f / 5 * minimumViewportDimension},
+      {0.5f / 5 * viewportWidth, 0.5f / 5 * viewportHeight,
+          -0.5f / 5 * minimumViewportDimension},
+      corners[3],
   };
+}
+
+void applyDefaultBezierSurfaceCorners(
+    std::vector<std::array<GLfloat, 3>> &controlPoints) {
+  assert(controlPoints.size() == BEZIER_SURFACE_TOTAL_CONTROL_POINTS &&
+         "Bezier surface control points size mismatch.");
+  const std::array<GLint, 4> viewport = getViewport();
+  float viewportWidth = static_cast<float>(viewport[2]);
+  float viewportHeight = static_cast<float>(viewport[3]);
+  float minimumViewportDimension = std::min(viewportWidth, viewportHeight);
+  const std::array<std::array<GLfloat, 3>, 4> corners =
+      computeDefaultBezierSurfaceCorners(
+          viewportWidth, viewportHeight, minimumViewportDimension);
+
+  for (std::size_t cornerIndex = 0;
+      cornerIndex < BEZIER_SURFACE_CORNER_INDICES.size(); cornerIndex++) {
+    controlPoints[BEZIER_SURFACE_CORNER_INDICES[cornerIndex]] =
+        corners[cornerIndex];
+  }
 }

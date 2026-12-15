@@ -6,9 +6,34 @@
 #include "paintings.h"
 #include "utils.h"
 #include <GL/freeglut.h>
-#include <algorithm>
+#include <array>
+#include <cstddef>
 #include <iostream>
-#include <string>
+
+static void enforceBezierSplinesC1Continuity() {
+  for (std::size_t segmentIndex = 1;
+      segmentIndex < BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS; segmentIndex++) {
+    std::size_t connectionPointIndex =
+        segmentIndex * BEZIER_SPLINES_CURVE_DEGREE;
+
+    bezierSplinesControlPoints[connectionPointIndex + 1][0] =
+        2.0f * bezierSplinesControlPoints[connectionPointIndex][0] -
+        bezierSplinesControlPoints[connectionPointIndex - 1][0];
+    bezierSplinesControlPoints[connectionPointIndex + 1][1] =
+        2.0f * bezierSplinesControlPoints[connectionPointIndex][1] -
+        bezierSplinesControlPoints[connectionPointIndex - 1][1];
+    bezierSplinesControlPoints[connectionPointIndex + 1][2] =
+        2.0f * bezierSplinesControlPoints[connectionPointIndex][2] -
+        bezierSplinesControlPoints[connectionPointIndex - 1][2];
+  }
+}
+
+static void menuStatus(int status, int, int) {
+  if (status == GLUT_MENU_IN_USE) {
+    resetInputState();
+    glutPostRedisplay();
+  }
+}
 
 void display() {
   switch (currentQuestionID) {
@@ -25,54 +50,40 @@ void display() {
     bezierSurfacePaint();
     break;
   default:
-    std::cout << "Option selected is invalid" << std::endl;
-    // optional: handle unexpected values
+    std::cerr << "Invalid question ID for display.\n";
     break;
   }
   glutSwapBuffers();
 }
 
 void menuHandler(int menuOption) {
-  bezierSplinesCreatingNewPoint = false;
-  bezierSplinesSelectedPoint = -1;
-  closedBezierCurveCreatingNewPoint = false;
-  closedBezierCurveSelectedPoint = -1;
-  bSplinesCreatingNewPoint = false;
-  bSplinesSelectedPoint = -1;
+  clearAllPointInteractions();
 
   switch (menuOption) {
-  case BEZIER_SPLINES_MENU_OPTION: {
+  case BEZIER_SPLINES_MENU_OPTION:
     currentQuestionID = BEZIER_SPLINES_QUESTION_ID;
-    glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
+    glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
-    std::string title = "Τμήματα Καμπύλης Bezier";
-    glutSetWindowTitle(title.c_str());
+    glutSetWindowTitle("Bezier Splines");
     break;
-  }
-  case CLOSED_BEZIER_CURVE_MENU_OPTION: {
+  case CLOSED_BEZIER_CURVE_MENU_OPTION:
     currentQuestionID = CLOSED_BEZIER_CURVE_QUESTION_ID;
-    glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
+    glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
-    std::string title = "Κλειστή Καμπύλη Bezier";
-    glutSetWindowTitle(title.c_str());
+    glutSetWindowTitle("Closed Bezier Curve");
     break;
-  }
-  case B_SPLINES_MENU_OPTION: {
+  case B_SPLINES_MENU_OPTION:
     currentQuestionID = B_SPLINES_QUESTION_ID;
-    glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
+    glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
-    std::string title = "B Καμπύλες";
-    glutSetWindowTitle(title.c_str());
+    glutSetWindowTitle("B-Splines");
     break;
-  }
-  case BEZIER_SURFACE_MENU_OPTION: {
+  case BEZIER_SURFACE_MENU_OPTION:
     currentQuestionID = BEZIER_SURFACE_QUESTION_ID;
-    glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
+    glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
-    std::string title = "Επιφάνεια Bezier";
-    glutSetWindowTitle(title.c_str());
+    glutSetWindowTitle("Bezier Surface");
     break;
-  }
   case CLEAR_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
     case BEZIER_SPLINES_QUESTION_ID:
@@ -88,232 +99,218 @@ void menuHandler(int menuOption) {
       bSplinesCurvePoints.clear();
       break;
     case BEZIER_SURFACE_QUESTION_ID:
+      std::cerr << "Clear points is not supported for Bezier Surface.\n";
       break;
     default:
-      // PRINT TEXT IF POSSIBLE
-      std::cout << "Requested clear points on an invalid question ID"
-                << std::endl;
+      std::cerr << "Invalid question ID for clearing points.\n";
+      break;
+    }
+    break;
+  case RELOAD_DEFAULT_POINTS_MENU_OPTION:
+    switch (currentQuestionID) {
+    case BEZIER_SPLINES_QUESTION_ID:
+      std::cerr
+          << "Reload default points is not supported for Bezier Splines.\n";
+      break;
+    case CLOSED_BEZIER_CURVE_QUESTION_ID:
+      std::cerr << "Reload default points is not supported for Closed Bezier "
+                   "Curve.\n";
+      break;
+    case B_SPLINES_QUESTION_ID:
+      std::cerr << "Reload default points is not supported for B-Splines.\n";
+      break;
+    case BEZIER_SURFACE_QUESTION_ID:
+      bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
+      calculateBezierSurfaceSurfacePoints();
+      break;
+    default:
+      std::cerr << "Invalid question ID for reloading default points.\n";
       break;
     }
     break;
   case RANDOM_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
     case BEZIER_SPLINES_QUESTION_ID:
-      randomizeVectorValues(bezierSplinesControlPoints,
-          BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS *
-                  BEZIER_SPLINES_CURVE_DEGREE +
-              1,
-          3);
-
-      for (int segmentIndex = 1;
-          segmentIndex < BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS;
-          segmentIndex++) {
-        int jointIndex = segmentIndex * BEZIER_SPLINES_CURVE_DEGREE;
-
-        bezierSplinesControlPoints[jointIndex + 1][0] =
-            2.0f * bezierSplinesControlPoints[jointIndex][0] -
-            bezierSplinesControlPoints[jointIndex - 1][0];
-        bezierSplinesControlPoints[jointIndex + 1][1] =
-            2.0f * bezierSplinesControlPoints[jointIndex][1] -
-            bezierSplinesControlPoints[jointIndex - 1][1];
-        bezierSplinesControlPoints[jointIndex + 1][2] =
-            2.0f * bezierSplinesControlPoints[jointIndex][2] -
-            bezierSplinesControlPoints[jointIndex - 1][2];
+      if (!randomizeControlPoints(bezierSplinesControlPoints,
+              BEZIER_SPLINES_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::THREE_D)) {
+        break;
       }
+
+      enforceBezierSplinesC1Continuity();
 
       calculateBezierSplinesCurvePoints();
       break;
     case CLOSED_BEZIER_CURVE_QUESTION_ID:
-      randomizeVectorValues(closedBezierCurveControlPoints,
-          CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE, 3);
-      closedBezierCurveControlPoints.emplace_back(
-          closedBezierCurveControlPoints.at(0));
+      if (!randomizeControlPoints(closedBezierCurveControlPoints,
+              CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE,
+              RandomPointDimensions::THREE_D)) {
+        break;
+      }
+      {
+        std::array<GLfloat, 3> firstControlPoint =
+            closedBezierCurveControlPoints[0];
+        closedBezierCurveControlPoints.emplace_back(firstControlPoint);
+      }
       calculateClosedBezierCurveCurvePoints();
       break;
     case B_SPLINES_QUESTION_ID:
-      randomizeVectorValues(
-          bSplinesControlPoints, B_SPLINES_NUMBER_OF_SPLINE_SEGMENTS + 3, 3);
+      if (!randomizeControlPoints(bSplinesControlPoints,
+              B_SPLINES_TOTAL_CONTROL_POINTS, RandomPointDimensions::THREE_D)) {
+        break;
+      }
       calculateBSplinesCurvePoints();
       break;
     case BEZIER_SURFACE_QUESTION_ID:
-      randomizeVectorValues(bezierSurfaceControlPoints,
-          (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1) *
-              (BEZIER_SURFACE_DEGREE_OF_V_PARAMETER + 1),
-          3);
-      GLint viewport[4];
-      glGetIntegerv(GL_VIEWPORT, viewport);
-      float width = static_cast<float>(viewport[2]);
-      float height = static_cast<float>(viewport[3]);
-      float minDim = std::min(width, height);
-      bezierSurfaceControlPoints[0] = {
-          -1.5f / 5 * width, -1.5f / 5 * height, 1.5f / 5 * minDim};
-      bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
-          -1.5f / 5 * width, -1.5f / 5 * height, -1.5f / 5 * minDim};
-      bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
-                                 (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER + 1)] = {
-          1.5f / 5 * width, -1.5f / 5 * height, 1.5f / 5 * minDim};
-      bezierSurfaceControlPoints[BEZIER_SURFACE_DEGREE_OF_V_PARAMETER *
-                                     (BEZIER_SURFACE_DEGREE_OF_U_PARAMETER +
-                                         1) +
-                                 BEZIER_SURFACE_DEGREE_OF_U_PARAMETER] = {
-          1.5f / 5 * width, -1.5f / 5 * height, -1.5f / 5 * minDim};
-      calculateBezierSurfaceCurvePoints();
+      if (!randomizeControlPoints(bezierSurfaceControlPoints,
+              BEZIER_SURFACE_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::THREE_D)) {
+        break;
+      }
+      applyDefaultBezierSurfaceCorners(bezierSurfaceControlPoints);
+      calculateBezierSurfaceSurfacePoints();
+      break;
+    default:
+      std::cerr << "Invalid question ID for random point selection.\n";
       break;
     }
     break;
   case RANDOM_2D_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
     case BEZIER_SPLINES_QUESTION_ID:
-      randomizeVectorValues(bezierSplinesControlPoints,
-          BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS *
-                  BEZIER_SPLINES_CURVE_DEGREE +
-              1,
-          2);
-
-      for (int segmentIndex = 1;
-          segmentIndex < BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS;
-          segmentIndex++) {
-        int jointIndex = segmentIndex * BEZIER_SPLINES_CURVE_DEGREE;
-
-        bezierSplinesControlPoints[jointIndex + 1][0] =
-            2.0f * bezierSplinesControlPoints[jointIndex][0] -
-            bezierSplinesControlPoints[jointIndex - 1][0];
-        bezierSplinesControlPoints[jointIndex + 1][1] =
-            2.0f * bezierSplinesControlPoints[jointIndex][1] -
-            bezierSplinesControlPoints[jointIndex - 1][1];
-        bezierSplinesControlPoints[jointIndex + 1][2] =
-            2.0f * bezierSplinesControlPoints[jointIndex][2] -
-            bezierSplinesControlPoints[jointIndex - 1][2];
+      if (!randomizeControlPoints(bezierSplinesControlPoints,
+              BEZIER_SPLINES_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::TWO_D)) {
+        break;
       }
+
+      enforceBezierSplinesC1Continuity();
 
       calculateBezierSplinesCurvePoints();
       break;
     case CLOSED_BEZIER_CURVE_QUESTION_ID:
-      randomizeVectorValues(closedBezierCurveControlPoints,
-          CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE, 2);
-      closedBezierCurveControlPoints.emplace_back(
-          closedBezierCurveControlPoints.at(0));
+      if (!randomizeControlPoints(closedBezierCurveControlPoints,
+              CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE,
+              RandomPointDimensions::TWO_D)) {
+        break;
+      }
+      {
+        std::array<GLfloat, 3> firstControlPoint =
+            closedBezierCurveControlPoints[0];
+        closedBezierCurveControlPoints.emplace_back(firstControlPoint);
+      }
       calculateClosedBezierCurveCurvePoints();
       break;
     case B_SPLINES_QUESTION_ID:
-      randomizeVectorValues(
-          bSplinesControlPoints, B_SPLINES_NUMBER_OF_SPLINE_SEGMENTS + 3, 2);
+      if (!randomizeControlPoints(bSplinesControlPoints,
+              B_SPLINES_TOTAL_CONTROL_POINTS, RandomPointDimensions::TWO_D)) {
+        break;
+      }
       calculateBSplinesCurvePoints();
       break;
     case BEZIER_SURFACE_QUESTION_ID:
+      std::cerr << "Random 2D points is not supported for Bezier Surface.\n";
+      break;
+    default:
+      std::cerr << "Invalid question ID for random 2D point selection.\n";
       break;
     }
     break;
   case RESET_CAMERA_MENU_OPTION:
-    modelviewMatricesMap[currentQuestionID] = identityMatrixGLdouble;
-    modelviewOldMatricesMap[currentQuestionID] = identityMatrixGLdouble;
+    modelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
+    previousModelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
     break;
-  case TOGGLE_LINE_POINTS_VISUALIZATION_MENU_OPTION:
+  case TOGGLE_CURVE_VISUALIZATION_MENU_OPTION:
     displayCurvesAsLines = !displayCurvesAsLines;
     break;
-  case TOGGLE_SURFACE_POINTS_VISUALIZATION_MENU_OPTION:
+  case TOGGLE_SURFACE_VISUALIZATION_MENU_OPTION:
     displaySurfaceAsSurface = !displaySurfaceAsSurface;
     break;
   case PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION:
     std::cout << "Click one of the first 4 menu options to change the question "
-                 "solution shown. The data of the other questions will be saved"
-              << std::endl;
+                 "solution shown. The data of the other questions will be "
+                 "saved.\n";
     std::cout << "Click \"Clear All Points\" to remove all points that have "
-                 "been created with user interaction"
-              << std::endl;
+                 "been created with user interaction.\n";
     std::cout << "Click \"Reload Default Points\" to see the solution that was "
-                 "shown when the specific question was displayed initially"
-              << std::endl;
+                 "shown when the specific question was displayed initially.\n";
     std::cout << "Click \"Select Random Points\" to see a randomized solution "
-                 "to the current question"
-              << std::endl;
-    std::cout
-        << "Click \"Select Random 2D Points\" to see a randomized solution "
-           "to the current question with all its points on the same plane"
-        << std::endl;
+                 "to the current question.\n";
+    std::cout << "Click \"Select Random 2D Points\" to see a randomized "
+                 "solution to the current question with all its points on the "
+                 "same plane.\n";
     std::cout << "Click \"Reset Camera\" to undo all movements and rotations "
-                 "made with the keyboard and mouse"
-              << std::endl;
+                 "made with the keyboard and mouse.\n";
     std::cout << "Click \"Toggle Curve Visualization\" to display the curves "
-                 "either with points or with lines"
-              << std::endl;
-    std::cout
-        << "Click \"Toggle Surface Visualization\" to display the surface "
-           "either with points or with surface"
-        << std::endl;
-    std::cout << "Hold SHIFT and use the mouse or the arrow keys, to move the "
-                 "objects left/right/top/bottom"
-              << std::endl;
-    std::cout
-        << "Hold SHIFT+Z and use the up/down arrow keys, or hold SHIFT and use "
-           "the mouse wheel"
-           "or move the mouse vertically to move the objects on the z-axis"
-        << std::endl;
-    std::cout << "Hold CTRL and use the mouse or the arrow keys, to rotate the "
-                 "objects around the x and y axis"
-              << std::endl;
-    std::cout << "Hold CTRL+Z and use the arrow keys or hold CTRL and use the "
-                 "mouse wheel or the "
-                 "mouse circularly to rotate the objects around the z axis"
-              << std::endl;
+                 "either with points or with lines.\n";
+    std::cout << "Click \"Toggle Surface Visualization\" to display the "
+                 "surface either with points or as a solid surface.\n";
+    std::cout << "Hold SHIFT and use the mouse or the arrow keys to move the "
+                 "objects left/right/top/bottom.\n";
+    std::cout << "Hold SHIFT+Z and use the up/down arrow keys or move the "
+                 "mouse vertically, or hold SHIFT and use the mouse wheel to "
+                 "move the objects on the Z-axis.\n";
+    std::cout << "Hold CTRL and use the mouse or the arrow keys to rotate the "
+                 "objects around the X and Y axes.\n";
+    std::cout << "Hold CTRL+Z and use the arrow keys or move the mouse "
+                 "circularly, or hold CTRL and use the mouse wheel to rotate "
+                 "the objects around the Z-axis.\n";
     std::cout << "The title of the window changes to reflect the currently "
-                 "viewed question, after a question is manually selected"
-              << std::endl;
+                 "viewed question.\n"
+              << std::flush;
     break;
-  case RELOAD_DEFAULT_POINTS_MENU_OPTION:
-    bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
-    calculateBezierSurfaceCurvePoints();
+  default:
+    std::cerr << "Invalid menu option selected.\n";
     break;
   }
   glutPostRedisplay();
 }
 
-// Create all right-click menus and attach the default one
+// Create all right-click menus
 void createMenus() {
-  // Default menu
-  int defaultMenuID = glutCreateMenu(menuHandler);
-  glutAddMenuEntry("2 Cubic B Splines", B_SPLINES_MENU_OPTION);
-  glutAddMenuEntry("6th Degree Bezier Curve", CLOSED_BEZIER_CURVE_MENU_OPTION);
+  // Curves menu
+  int curveMenuID = glutCreateMenu(menuHandler);
   glutAddMenuEntry("2 Cubic Bezier Splines", BEZIER_SPLINES_MENU_OPTION);
+  glutAddMenuEntry("6th Degree Bezier Curve", CLOSED_BEZIER_CURVE_MENU_OPTION);
+  glutAddMenuEntry("2 Cubic B-Splines", B_SPLINES_MENU_OPTION);
   glutAddMenuEntry(
       "Bicubic Surface with 16 Control Points", BEZIER_SURFACE_MENU_OPTION);
   glutAddMenuEntry("Clear All Points", CLEAR_POINTS_MENU_OPTION);
   glutAddMenuEntry("Select Random Points", RANDOM_POINTS_MENU_OPTION);
   glutAddMenuEntry("Select Random 2D Points", RANDOM_2D_POINTS_MENU_OPTION);
   glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION);
-  glutAddMenuEntry("Toggle Curve Visualization",
-      TOGGLE_LINE_POINTS_VISUALIZATION_MENU_OPTION);
+  glutAddMenuEntry(
+      "Toggle Curve Visualization", TOGGLE_CURVE_VISUALIZATION_MENU_OPTION);
   glutAddMenuEntry(
       "Print Tooltip To Console", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION);
 
-  std::vector<int> group1RightClickMenuQuestions = {BEZIER_SPLINES_QUESTION_ID,
-      CLOSED_BEZIER_CURVE_QUESTION_ID, B_SPLINES_QUESTION_ID};
-  for (int questionID : group1RightClickMenuQuestions) {
-    rightClickMenuIDsMap[questionID] = defaultMenuID;
+  constexpr std::array<QuestionID, 3> curveRightClickMenuQuestions = {
+      BEZIER_SPLINES_QUESTION_ID, CLOSED_BEZIER_CURVE_QUESTION_ID,
+      B_SPLINES_QUESTION_ID};
+  for (QuestionID questionID : curveRightClickMenuQuestions) {
+    rightClickMenuIDs[questionID] = curveMenuID;
   }
 
-  // 16 point bezier surface menu
-  int bicubicSurfaceMenuID = glutCreateMenu(menuHandler);
-  glutAddMenuEntry("2 Cubic B Splines", B_SPLINES_MENU_OPTION);
-  glutAddMenuEntry("6th Degree Bezier Curve", CLOSED_BEZIER_CURVE_MENU_OPTION);
+  // Bezier surface menu
+  int surfaceMenuID = glutCreateMenu(menuHandler);
   glutAddMenuEntry("2 Cubic Bezier Splines", BEZIER_SPLINES_MENU_OPTION);
+  glutAddMenuEntry("6th Degree Bezier Curve", CLOSED_BEZIER_CURVE_MENU_OPTION);
+  glutAddMenuEntry("2 Cubic B-Splines", B_SPLINES_MENU_OPTION);
   glutAddMenuEntry(
       "Bicubic Surface with 16 Control Points", BEZIER_SURFACE_MENU_OPTION);
   glutAddMenuEntry("Reload Default Points", RELOAD_DEFAULT_POINTS_MENU_OPTION);
   glutAddMenuEntry("Select Random Points", RANDOM_POINTS_MENU_OPTION);
   glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION);
-  glutAddMenuEntry("Toggle Surface Visualization",
-      TOGGLE_SURFACE_POINTS_VISUALIZATION_MENU_OPTION);
+  glutAddMenuEntry(
+      "Toggle Surface Visualization", TOGGLE_SURFACE_VISUALIZATION_MENU_OPTION);
   glutAddMenuEntry(
       "Print Tooltip To Console", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION);
 
-  std::vector<int> group2RightClickMenuQuestions = {BEZIER_SURFACE_QUESTION_ID};
-  for (int questionID : group2RightClickMenuQuestions) {
-    rightClickMenuIDsMap[questionID] = bicubicSurfaceMenuID;
+  constexpr std::array<QuestionID, 1> surfaceRightClickMenuQuestions = {
+      BEZIER_SURFACE_QUESTION_ID};
+  for (QuestionID questionID : surfaceRightClickMenuQuestions) {
+    rightClickMenuIDs[questionID] = surfaceMenuID;
   }
-
-  glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
-  glutAttachMenu(GLUT_RIGHT_BUTTON);
 }
 
 int main(int argc, char **argv) {
@@ -323,38 +320,37 @@ int main(int argc, char **argv) {
   // GLUT_MULTISAMPLE: Make lines smoother and points rounded
   // Defaults: GLUT_RGBA
 
-  glutSetOption(GLUT_MULTISAMPLE, 8); // Request 8x MSAA
+  glutSetOption(GLUT_MULTISAMPLE, MSAA_SAMPLE_COUNT); // Request MSAA
 
   glutInitWindowSize(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT);
   glutCreateWindow("OpenGL Project 1 Remastered");
-  menuHandler(INITIAL_PROJECT_QUESTION);
-
-  glutReshapeFunc(windowResized);
 
   glEnable(GL_MULTISAMPLE);
   glEnable(GL_DEPTH_TEST);
 
-  glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+  glClearColor(BACKGROUND_CLEAR_COLOR[0], BACKGROUND_CLEAR_COLOR[1],
+      BACKGROUND_CLEAR_COLOR[2], BACKGROUND_CLEAR_COLOR[3]);
   glClearDepth(1.0f); // Done by default already
 
   glutDisplayFunc(display);
+  glutReshapeFunc(windowResized);
   glutMouseFunc(mouse);
-  glutMouseWheelFunc(mouseWheel);
   glutMotionFunc(motion);
+  glutMouseWheelFunc(mouseWheel);
   glutKeyboardFunc(keyboard);
   glutKeyboardUpFunc(keyboardUp);
   glutSpecialFunc(special);
   glutSpecialUpFunc(specialUp);
+  glutMenuStatusFunc(menuStatus);
   createMenus();
 
   windowResized(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT);
 
   initModelviewMatrices();
   bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
-  calculateBezierSurfaceCurvePoints();
+  calculateBezierSurfaceSurfacePoints();
 
-  glMatrixMode(GL_MODELVIEW);
-  glLoadIdentity();
+  menuHandler(INITIAL_PROJECT_QUESTION_ID);
 
   glutMainLoop();
   return 0;
