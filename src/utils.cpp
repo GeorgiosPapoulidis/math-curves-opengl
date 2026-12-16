@@ -9,7 +9,7 @@
 #include <iostream>
 #include <numbers>
 #include <optional>
-#include <utility>
+#include <span>
 #include <vector>
 
 static std::array<GLfloat, 3> hsvToRgb(
@@ -83,12 +83,11 @@ void windowResized(int newWidth, int newHeight) {
       -halfWidth, halfWidth, -halfHeight, halfHeight, -halfDepth, halfDepth);
 }
 
-bool randomizeControlPoints(std::vector<std::array<double, 3>> &controlPoints,
-    std::size_t pointsNeeded, RandomPointDimensions pointDimensions) {
+std::optional<std::vector<std::array<double, 3>>> randomizeControlPoints(
+    std::size_t pointsNeeded, RandomPointDimensions pointDimensions,
+    const std::array<GLdouble, 16> &modelviewMatrix) {
   std::vector<std::array<double, 3>> newControlPoints(pointsNeeded);
 
-  const std::array<GLdouble, 16> &modelviewMatrix =
-      modelviewMatrices[currentQuestionID];
   std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
   std::array<GLint, 4> viewport = getViewport();
 
@@ -121,27 +120,24 @@ bool randomizeControlPoints(std::vector<std::array<double, 3>> &controlPoints,
             projectionMatrix.data(), viewport.data(), &worldX, &worldY,
             &worldZ) == GL_FALSE) {
       std::cerr << "Failed to unproject random control point.\n";
-      return false;
+      return std::nullopt;
     }
 
     newControlPoints[pointIndex] = {worldX, worldY, worldZ};
   }
 
-  controlPoints = std::move(newControlPoints);
-  return true;
+  return newControlPoints;
 }
 
 std::optional<std::size_t> getProjectedPointClosestToMouse(
     double maximumDistance,
-    const std::vector<std::array<double, 3>> &controlPoints, int windowX,
-    int windowY) {
+    std::span<const std::array<double, 3>> controlPoints, int windowX,
+    int windowY, const std::array<GLdouble, 16> &modelviewMatrix) {
   assert(maximumDistance >= 0.0 &&
          "Maximum point selection distance cannot be negative.");
   std::optional<std::size_t> closestPointIndex = std::nullopt;
   double shortestDistanceSquared = maximumDistance * maximumDistance;
 
-  const std::array<GLdouble, 16> &modelviewMatrix =
-      modelviewMatrices[currentQuestionID];
   std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
   std::array<GLint, 4> viewport = getViewport();
 
@@ -208,7 +204,7 @@ getBezierSurfaceControlPointsDefaultPoints() {
 }
 
 void applyDefaultBezierSurfaceCorners(
-    std::vector<std::array<double, 3>> &controlPoints) {
+    std::span<std::array<double, 3>> controlPoints) {
   assert(controlPoints.size() == BEZIER_SURFACE_TOTAL_CONTROL_POINTS &&
          "Bezier surface control points size mismatch.");
   const std::array<GLint, 4> viewport = getViewport();

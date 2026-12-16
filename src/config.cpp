@@ -1,8 +1,16 @@
 #include "config.h"
 
-std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT> modelviewMatrices;
+static constexpr std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
+createInitialModelviewMatrices() {
+  std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT> matrices{};
+  matrices.fill(IDENTITY_MATRIX_GLDOUBLE);
+  return matrices;
+}
+
+std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT> modelviewMatrices =
+    createInitialModelviewMatrices();
 std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
-    previousModelviewMatrices;
+    previousModelviewMatrices = createInitialModelviewMatrices();
 
 std::mt19937 globalRNG(std::random_device{}());
 std::uniform_real_distribution<double> globalNormalizedDoubleDistribution(

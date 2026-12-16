@@ -46,6 +46,12 @@ target_link_libraries(${BINARY_NAME} PRIVATE
     GLUT::GLUT
 )
 
+include(CheckIPOSupported)
+check_ipo_supported(RESULT ipo_supported OUTPUT ipo_error)
+if(ipo_supported)
+    set_property(TARGET ${BINARY_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+endif()
+
 add_custom_target(run
     COMMAND $<TARGET_FILE:${BINARY_NAME}>
     DEPENDS ${BINARY_NAME}

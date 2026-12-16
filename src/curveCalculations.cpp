@@ -4,10 +4,13 @@
 #include "utils.h"
 #include <array>
 #include <cstddef>
+#include <optional>
 #include <span>
 #include <vector>
 
-void calculateBezierSplinesCurvePoints() {
+std::optional<std::vector<std::array<double, 3>>>
+calculateBezierSplinesCurvePoints(
+    std::span<const std::array<double, 3>> controlPoints) {
   static const auto basisTable = []() {
     std::array<std::array<double, BEZIER_SPLINES_CURVE_DEGREE + 1>,
         BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT>
@@ -29,27 +32,25 @@ void calculateBezierSplinesCurvePoints() {
   }();
 
   const std::size_t segmentCount =
-      (bezierSplinesControlPoints.size() > 1)
-          ? ((bezierSplinesControlPoints.size() - 1) /
-                BEZIER_SPLINES_CURVE_DEGREE)
+      (controlPoints.size() > 1)
+          ? ((controlPoints.size() - 1) / BEZIER_SPLINES_CURVE_DEGREE)
           : 0;
+  if (segmentCount == 0) {
+    return std::nullopt;
+  }
+
   const std::size_t totalPoints =
-      (segmentCount > 0)
-          ? (BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT +
-                (segmentCount - 1) *
-                    (BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1))
-          : 0;
+      BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT +
+      (segmentCount - 1) *
+          (BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1);
 
-  bezierSplinesCurvePoints.clear();
-  bezierSplinesCurvePoints.reserve(totalPoints);
-
-  const std::span<const std::array<double, 3>> controlPointsView(
-      bezierSplinesControlPoints);
+  std::vector<std::array<double, 3>> curvePoints;
+  curvePoints.reserve(totalPoints);
 
   for (std::size_t segmentIndex = 0; segmentIndex < segmentCount;
       segmentIndex++) {
     std::span<const std::array<double, 3>> segmentPoints =
-        controlPointsView.subspan(segmentIndex * BEZIER_SPLINES_CURVE_DEGREE,
+        controlPoints.subspan(segmentIndex * BEZIER_SPLINES_CURVE_DEGREE,
             BEZIER_SPLINES_CURVE_DEGREE + 1);
 
     // Avoid redrawing the connection points
@@ -58,13 +59,17 @@ void calculateBezierSplinesCurvePoints() {
     for (std::size_t curvePointIndex = startIndex;
         curvePointIndex < BEZIER_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT;
         curvePointIndex++) {
-      bezierSplinesCurvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
+      curvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
           basisTable[curvePointIndex], segmentPoints));
     }
   }
+
+  return curvePoints;
 }
 
-void calculateClosedBezierCurveCurvePoints() {
+std::optional<std::vector<std::array<double, 3>>>
+calculateClosedBezierCurveCurvePoints(
+    std::span<const std::array<double, 3>> controlPoints) {
   static const auto basisTable = []() {
     std::array<std::array<double, CLOSED_BEZIER_CURVE_TOTAL_CONTROL_POINTS>,
         CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE>
@@ -86,21 +91,24 @@ void calculateClosedBezierCurveCurvePoints() {
     return table;
   }();
 
-  closedBezierCurveCurvePoints.clear();
-  if (closedBezierCurveControlPoints.size() ==
-      CLOSED_BEZIER_CURVE_TOTAL_CONTROL_POINTS) {
-    closedBezierCurveCurvePoints.reserve(
-        CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE);
-    for (std::size_t curvePointIndex = 0;
-        curvePointIndex < CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE;
-        curvePointIndex++) {
-      closedBezierCurveCurvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
-          basisTable[curvePointIndex], closedBezierCurveControlPoints));
-    }
+  if (controlPoints.size() != CLOSED_BEZIER_CURVE_TOTAL_CONTROL_POINTS) {
+    return std::nullopt;
   }
+
+  std::vector<std::array<double, 3>> curvePoints;
+  curvePoints.reserve(CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE);
+  for (std::size_t curvePointIndex = 0;
+      curvePointIndex < CLOSED_BEZIER_CURVE_NUMBER_OF_POINTS_FOR_CURVE;
+      curvePointIndex++) {
+    curvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
+        basisTable[curvePointIndex], controlPoints));
+  }
+
+  return curvePoints;
 }
 
-void calculateBSplinesCurvePoints() {
+std::optional<std::vector<std::array<double, 3>>> calculateBSplinesCurvePoints(
+    std::span<const std::array<double, 3>> controlPoints) {
   static const auto basisTable = []() {
     std::array<std::array<double, 4>,
         B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT>
@@ -119,49 +127,48 @@ void calculateBSplinesCurvePoints() {
     return table;
   }();
 
-  const std::size_t segmentCount = (bSplinesControlPoints.size() >= 4)
-                                       ? (bSplinesControlPoints.size() - 3)
-                                       : 0;
+  const std::size_t segmentCount =
+      (controlPoints.size() >= 4) ? (controlPoints.size() - 3) : 0;
+  if (segmentCount == 0) {
+    return std::nullopt;
+  }
+
   const std::size_t totalPoints =
-      (segmentCount > 0)
-          ? (B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT +
-                (segmentCount - 1) *
-                    (B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1))
-          : 0;
+      B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT +
+      (segmentCount - 1) * (B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT - 1);
 
-  bSplinesCurvePoints.clear();
-  bSplinesCurvePoints.reserve(totalPoints);
-
-  const std::span<const std::array<double, 3>> controlPointsView(
-      bSplinesControlPoints);
+  std::vector<std::array<double, 3>> curvePoints;
+  curvePoints.reserve(totalPoints);
 
   for (std::size_t segmentIndex = 0; segmentIndex < segmentCount;
       segmentIndex++) {
     std::span<const std::array<double, 3>> segmentPoints =
-        controlPointsView.subspan(segmentIndex, 4);
+        controlPoints.subspan(segmentIndex, 4);
 
     std::size_t startIndex = (segmentIndex == 0) ? 0 : 1;
 
     for (std::size_t curvePointIndex = startIndex;
         curvePointIndex < B_SPLINES_NUMBER_OF_POINTS_PER_SPLINE_SEGMENT;
         curvePointIndex++) {
-      bSplinesCurvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
+      curvePoints.emplace_back(evaluateCurveFromBasisWeights3D(
           basisTable[curvePointIndex], segmentPoints));
     }
   }
+
+  return curvePoints;
 }
 
-void calculateBezierSurfaceSurfacePoints() {
-  bezierSurfaceSurfacePoints.clear();
-  bezierSurfaceSurfaceColors.clear();
-  if (bezierSurfaceControlPoints.size() !=
-      BEZIER_SURFACE_TOTAL_CONTROL_POINTS) {
-    return;
+std::optional<BezierSurfaceData> calculateBezierSurfaceSurfacePoints(
+    std::span<const std::array<double, 3>> controlPoints) {
+  if (controlPoints.size() != BEZIER_SURFACE_TOTAL_CONTROL_POINTS) {
+    return std::nullopt;
   }
+
   const std::size_t totalPoints = BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS *
                                   BEZIER_SURFACE_NUMBER_OF_ROW_POINTS;
-  bezierSurfaceSurfacePoints.reserve(totalPoints);
-  bezierSurfaceSurfaceColors.reserve(totalPoints);
+  BezierSurfaceData surfaceData;
+  surfaceData.points.reserve(totalPoints);
+  surfaceData.colors.reserve(totalPoints);
 
   static const auto rowBasisTable = []() {
     std::array<std::array<double, BEZIER_SURFACE_CONTROL_POINT_ROWS>,
@@ -209,12 +216,13 @@ void calculateBezierSurfaceSurfacePoints() {
       const std::span<const double> columnBlendingWeights =
           columnBasisTable[columnIndex];
 
-      std::array<double, 3> surfacePoint =
-          evaluateSurfaceFromBasisWeights3D(columnBlendingWeights,
-              rowBlendingWeights, bezierSurfaceControlPoints);
+      std::array<double, 3> surfacePoint = evaluateSurfaceFromBasisWeights3D(
+          columnBlendingWeights, rowBlendingWeights, controlPoints);
 
-      bezierSurfaceSurfacePoints.emplace_back(surfacePoint);
-      bezierSurfaceSurfaceColors.emplace_back(computeBrightColor(surfacePoint));
+      surfaceData.points.emplace_back(surfacePoint);
+      surfaceData.colors.emplace_back(computeBrightColor(surfacePoint));
     }
   }
+
+  return surfaceData;
 }

@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <vector>
 
 enum class RandomPointDimensions { TWO_D, THREE_D };
@@ -21,17 +22,18 @@ inline std::array<GLdouble, 16> getProjectionMatrix() {
 
 void windowResized(int newWidth, int newHeight);
 
-bool randomizeControlPoints(std::vector<std::array<double, 3>> &controlPoints,
-    std::size_t pointsNeeded, RandomPointDimensions pointDimensions);
+std::optional<std::vector<std::array<double, 3>>> randomizeControlPoints(
+    std::size_t pointsNeeded, RandomPointDimensions pointDimensions,
+    const std::array<GLdouble, 16> &modelviewMatrix);
 
 std::optional<std::size_t> getProjectedPointClosestToMouse(
     double maximumDistance,
-    const std::vector<std::array<double, 3>> &controlPoints, int windowX,
-    int windowY);
+    std::span<const std::array<double, 3>> controlPoints, int windowX,
+    int windowY, const std::array<GLdouble, 16> &modelviewMatrix);
 
 std::array<GLfloat, 3> computeBrightColor(const std::array<double, 3> &point);
 
 std::vector<std::array<double, 3>> getBezierSurfaceControlPointsDefaultPoints();
 
 void applyDefaultBezierSurfaceCorners(
-    std::vector<std::array<double, 3>> &controlPoints);
+    std::span<std::array<double, 3>> controlPoints);

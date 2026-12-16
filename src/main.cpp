@@ -9,6 +9,8 @@
 #include <GL/freeglut.h>
 #include <array>
 #include <iostream>
+#include <optional>
+#include <utility>
 #include <vector>
 
 static void menuStatus(int status, int, int) {
@@ -21,16 +23,23 @@ static void menuStatus(int status, int, int) {
 static void display() {
   switch (currentQuestionID) {
   case BEZIER_SPLINES_QUESTION_ID:
-    bezierSplinesPaint();
+    bezierSplinesPaint(modelviewMatrices[currentQuestionID],
+        bezierSplinesControlPoints, bezierSplinesCurvePoints,
+        bezierSplinesSelectedPointIndex, displayCurvesAsLines);
     break;
   case CLOSED_BEZIER_CURVE_QUESTION_ID:
-    closedBezierCurvePaint();
+    closedBezierCurvePaint(modelviewMatrices[currentQuestionID],
+        closedBezierCurveControlPoints, closedBezierCurveCurvePoints,
+        closedBezierCurveSelectedPointIndex, displayCurvesAsLines);
     break;
   case B_SPLINES_QUESTION_ID:
-    bSplinesPaint();
+    bSplinesPaint(modelviewMatrices[currentQuestionID], bSplinesControlPoints,
+        bSplinesCurvePoints, bSplinesSelectedPointIndex, displayCurvesAsLines);
     break;
   case BEZIER_SURFACE_QUESTION_ID:
-    bezierSurfacePaint();
+    bezierSurfacePaint(modelviewMatrices[currentQuestionID],
+        bezierSurfaceControlPoints, bezierSurfaceSurfacePoints,
+        bezierSurfaceSurfaceColors, displaySurfaceAsSurface);
     break;
   default:
     std::cerr << "Invalid question ID for display.\n";
@@ -93,10 +102,16 @@ static void menuHandler(int menuOption) {
     break;
   case RELOAD_DEFAULT_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
-    case BEZIER_SURFACE_QUESTION_ID:
+    case BEZIER_SURFACE_QUESTION_ID: {
       bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
-      calculateBezierSurfaceSurfacePoints();
+      if (std::optional<BezierSurfaceData> surfaceData =
+              calculateBezierSurfaceSurfacePoints(bezierSurfaceControlPoints);
+          surfaceData.has_value()) {
+        bezierSurfaceSurfacePoints = std::move(surfaceData->points);
+        bezierSurfaceSurfaceColors = std::move(surfaceData->colors);
+      }
       break;
+    }
     default:
       std::cerr
           << "Reload default points is not supported for this question.\n";
@@ -105,48 +120,81 @@ static void menuHandler(int menuOption) {
     break;
   case RANDOM_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
-    case BEZIER_SPLINES_QUESTION_ID:
-      if (!randomizeControlPoints(bezierSplinesControlPoints,
-              BEZIER_SPLINES_TOTAL_CONTROL_POINTS,
-              RandomPointDimensions::THREE_D)) {
+    case BEZIER_SPLINES_QUESTION_ID: {
+      std::optional<std::vector<std::array<double, 3>>> randomizedPoints =
+          randomizeControlPoints(BEZIER_SPLINES_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::THREE_D,
+              modelviewMatrices[currentQuestionID]);
+      if (!randomizedPoints.has_value()) {
         break;
       }
+      bezierSplinesControlPoints = std::move(randomizedPoints.value());
 
       enforceBezierSplinesC1Continuity(bezierSplinesControlPoints,
           BEZIER_SPLINES_CURVE_DEGREE,
           BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS);
 
-      calculateBezierSplinesCurvePoints();
+      if (std::optional<std::vector<std::array<double, 3>>> newCurvePoints =
+              calculateBezierSplinesCurvePoints(bezierSplinesControlPoints);
+          newCurvePoints.has_value()) {
+        bezierSplinesCurvePoints = std::move(newCurvePoints.value());
+      }
       break;
-    case CLOSED_BEZIER_CURVE_QUESTION_ID:
-      if (!randomizeControlPoints(closedBezierCurveControlPoints,
-              CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE,
-              RandomPointDimensions::THREE_D)) {
+    }
+    case CLOSED_BEZIER_CURVE_QUESTION_ID: {
+      std::optional<std::vector<std::array<double, 3>>> randomizedPoints =
+          randomizeControlPoints(CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE,
+              RandomPointDimensions::THREE_D,
+              modelviewMatrices[currentQuestionID]);
+      if (!randomizedPoints.has_value()) {
         break;
       }
-      {
-        std::array<double, 3> firstControlPoint =
-            closedBezierCurveControlPoints[0];
-        closedBezierCurveControlPoints.emplace_back(firstControlPoint);
+      closedBezierCurveControlPoints = std::move(randomizedPoints.value());
+      std::array<double, 3> firstControlPoint =
+          closedBezierCurveControlPoints[0];
+      closedBezierCurveControlPoints.emplace_back(firstControlPoint);
+      if (std::optional<std::vector<std::array<double, 3>>> newCurvePoints =
+              calculateClosedBezierCurveCurvePoints(
+                  closedBezierCurveControlPoints);
+          newCurvePoints.has_value()) {
+        closedBezierCurveCurvePoints = std::move(newCurvePoints.value());
       }
-      calculateClosedBezierCurveCurvePoints();
       break;
-    case B_SPLINES_QUESTION_ID:
-      if (!randomizeControlPoints(bSplinesControlPoints,
-              B_SPLINES_TOTAL_CONTROL_POINTS, RandomPointDimensions::THREE_D)) {
+    }
+    case B_SPLINES_QUESTION_ID: {
+      std::optional<std::vector<std::array<double, 3>>> randomizedPoints =
+          randomizeControlPoints(B_SPLINES_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::THREE_D,
+              modelviewMatrices[currentQuestionID]);
+      if (!randomizedPoints.has_value()) {
         break;
       }
-      calculateBSplinesCurvePoints();
+      bSplinesControlPoints = std::move(randomizedPoints.value());
+      if (std::optional<std::vector<std::array<double, 3>>> newCurvePoints =
+              calculateBSplinesCurvePoints(bSplinesControlPoints);
+          newCurvePoints.has_value()) {
+        bSplinesCurvePoints = std::move(newCurvePoints.value());
+      }
       break;
-    case BEZIER_SURFACE_QUESTION_ID:
-      if (!randomizeControlPoints(bezierSurfaceControlPoints,
-              BEZIER_SURFACE_TOTAL_CONTROL_POINTS,
-              RandomPointDimensions::THREE_D)) {
+    }
+    case BEZIER_SURFACE_QUESTION_ID: {
+      std::optional<std::vector<std::array<double, 3>>> randomizedPoints =
+          randomizeControlPoints(BEZIER_SURFACE_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::THREE_D,
+              modelviewMatrices[currentQuestionID]);
+      if (!randomizedPoints.has_value()) {
         break;
       }
+      bezierSurfaceControlPoints = std::move(randomizedPoints.value());
       applyDefaultBezierSurfaceCorners(bezierSurfaceControlPoints);
-      calculateBezierSurfaceSurfacePoints();
+      if (std::optional<BezierSurfaceData> surfaceData =
+              calculateBezierSurfaceSurfacePoints(bezierSurfaceControlPoints);
+          surfaceData.has_value()) {
+        bezierSurfaceSurfacePoints = std::move(surfaceData->points);
+        bezierSurfaceSurfaceColors = std::move(surfaceData->colors);
+      }
       break;
+    }
     default:
       std::cerr << "Invalid question ID for random point selection.\n";
       break;
@@ -154,39 +202,63 @@ static void menuHandler(int menuOption) {
     break;
   case RANDOM_2D_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
-    case BEZIER_SPLINES_QUESTION_ID:
-      if (!randomizeControlPoints(bezierSplinesControlPoints,
-              BEZIER_SPLINES_TOTAL_CONTROL_POINTS,
-              RandomPointDimensions::TWO_D)) {
+    case BEZIER_SPLINES_QUESTION_ID: {
+      std::optional<std::vector<std::array<double, 3>>> randomizedPoints =
+          randomizeControlPoints(BEZIER_SPLINES_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::TWO_D,
+              modelviewMatrices[currentQuestionID]);
+      if (!randomizedPoints.has_value()) {
         break;
       }
+      bezierSplinesControlPoints = std::move(randomizedPoints.value());
 
       enforceBezierSplinesC1Continuity(bezierSplinesControlPoints,
           BEZIER_SPLINES_CURVE_DEGREE,
           BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS);
 
-      calculateBezierSplinesCurvePoints();
+      if (std::optional<std::vector<std::array<double, 3>>> newCurvePoints =
+              calculateBezierSplinesCurvePoints(bezierSplinesControlPoints);
+          newCurvePoints.has_value()) {
+        bezierSplinesCurvePoints = std::move(newCurvePoints.value());
+      }
       break;
-    case CLOSED_BEZIER_CURVE_QUESTION_ID:
-      if (!randomizeControlPoints(closedBezierCurveControlPoints,
-              CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE,
-              RandomPointDimensions::TWO_D)) {
+    }
+    case CLOSED_BEZIER_CURVE_QUESTION_ID: {
+      std::optional<std::vector<std::array<double, 3>>> randomizedPoints =
+          randomizeControlPoints(CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE,
+              RandomPointDimensions::TWO_D,
+              modelviewMatrices[currentQuestionID]);
+      if (!randomizedPoints.has_value()) {
         break;
       }
-      {
-        std::array<double, 3> firstControlPoint =
-            closedBezierCurveControlPoints[0];
-        closedBezierCurveControlPoints.emplace_back(firstControlPoint);
+      closedBezierCurveControlPoints = std::move(randomizedPoints.value());
+      std::array<double, 3> firstControlPoint =
+          closedBezierCurveControlPoints[0];
+      closedBezierCurveControlPoints.emplace_back(firstControlPoint);
+      if (std::optional<std::vector<std::array<double, 3>>> newCurvePoints =
+              calculateClosedBezierCurveCurvePoints(
+                  closedBezierCurveControlPoints);
+          newCurvePoints.has_value()) {
+        closedBezierCurveCurvePoints = std::move(newCurvePoints.value());
       }
-      calculateClosedBezierCurveCurvePoints();
       break;
-    case B_SPLINES_QUESTION_ID:
-      if (!randomizeControlPoints(bSplinesControlPoints,
-              B_SPLINES_TOTAL_CONTROL_POINTS, RandomPointDimensions::TWO_D)) {
+    }
+    case B_SPLINES_QUESTION_ID: {
+      std::optional<std::vector<std::array<double, 3>>> randomizedPoints =
+          randomizeControlPoints(B_SPLINES_TOTAL_CONTROL_POINTS,
+              RandomPointDimensions::TWO_D,
+              modelviewMatrices[currentQuestionID]);
+      if (!randomizedPoints.has_value()) {
         break;
       }
-      calculateBSplinesCurvePoints();
+      bSplinesControlPoints = std::move(randomizedPoints.value());
+      if (std::optional<std::vector<std::array<double, 3>>> newCurvePoints =
+              calculateBSplinesCurvePoints(bSplinesControlPoints);
+          newCurvePoints.has_value()) {
+        bSplinesCurvePoints = std::move(newCurvePoints.value());
+      }
       break;
+    }
     default:
       std::cerr << "Random 2D points is not supported for this question.\n";
       break;
@@ -323,9 +395,13 @@ int main(int argc, char **argv) {
 
   windowResized(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT);
 
-  initModelviewMatrices();
   bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
-  calculateBezierSurfaceSurfacePoints();
+  if (std::optional<BezierSurfaceData> surfaceData =
+          calculateBezierSurfaceSurfacePoints(bezierSurfaceControlPoints);
+      surfaceData.has_value()) {
+    bezierSurfaceSurfacePoints = std::move(surfaceData->points);
+    bezierSurfaceSurfaceColors = std::move(surfaceData->colors);
+  }
 
   menuHandler(INITIAL_PROJECT_QUESTION_ID);
 
