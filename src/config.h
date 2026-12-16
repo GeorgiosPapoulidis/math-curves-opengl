@@ -93,13 +93,12 @@ static_assert(
         areColorChannelsInUnitRange(SURFACE_INTERIOR_CONTROL_POINT_COLOR),
     "All color channels must be in [0.0, 1.0].");
 
-inline constexpr double RANDOM_POINT_VIEWPORT_MARGIN = 0.2;
 inline constexpr double RANDOM_POINT_VIEWPORT_SPAN = 0.6;
 static_assert(
-    RANDOM_POINT_VIEWPORT_MARGIN >= 0.0 && RANDOM_POINT_VIEWPORT_SPAN > 0.0 &&
-        RANDOM_POINT_VIEWPORT_MARGIN + RANDOM_POINT_VIEWPORT_SPAN <= 1.0,
-    "Random point margin and span must stay within [0.0, 1.0] with positive "
-    "span.");
+    RANDOM_POINT_VIEWPORT_SPAN > 0.0 && RANDOM_POINT_VIEWPORT_SPAN <= 1.0,
+    "Random point viewport span must be in (0.0, 1.0].");
+inline constexpr double RANDOM_POINT_VIEWPORT_MARGIN =
+    (1.0 - RANDOM_POINT_VIEWPORT_SPAN) / 2.0;
 
 inline constexpr GLfloat X_AXIS_MOVEMENT_INCREMENT = 10.0f;
 inline constexpr GLfloat Y_AXIS_MOVEMENT_INCREMENT = 10.0f;
@@ -186,6 +185,36 @@ inline constexpr std::array<std::size_t, 4> BEZIER_SURFACE_CORNER_INDICES = {0,
     (BEZIER_SURFACE_ROW_DEGREE * BEZIER_SURFACE_CONTROL_POINT_COLUMNS),
     (BEZIER_SURFACE_ROW_DEGREE * BEZIER_SURFACE_CONTROL_POINT_COLUMNS) +
         BEZIER_SURFACE_COLUMN_DEGREE};
+inline constexpr auto BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS =
+    std::to_array<std::array<GLfloat, 3>>({
+        // Row 0 (low X)
+        {-1.5f / 5.0f, -1.5f / 5.0f, 1.5f / 5.0f},
+        {-1.5f / 5.0f, -0.5f / 5.0f, 0.0f / 5.0f},
+        {-1.0f / 5.0f, 0.5f / 5.0f, -1.0f / 5.0f},
+        {-1.5f / 5.0f, -1.5f / 5.0f, -1.5f / 5.0f},
+
+        // Row 1
+        {-0.5f / 5.0f, -1.0f / 5.0f, 0.5f / 5.0f},
+        {-0.5f / 5.0f, 0.0f / 5.0f, -0.5f / 5.0f},
+        {0.5f / 5.0f, 1.0f / 5.0f, 0.0f / 5.0f},
+        {-1.0f / 5.0f, -1.0f / 5.0f, -1.0f / 5.0f},
+
+        // Row 2
+        {0.5f / 5.0f, -1.0f / 5.0f, -0.5f / 5.0f},
+        {0.5f / 5.0f, 0.0f / 5.0f, 0.5f / 5.0f},
+        {1.0f / 5.0f, 1.0f / 5.0f, -1.0f / 5.0f},
+        {-1.0f / 5.0f, 0.0f / 5.0f, 0.0f / 5.0f},
+
+        // Row 3 (high X)
+        {1.5f / 5.0f, -1.5f / 5.0f, 1.5f / 5.0f},
+        {1.5f / 5.0f, -0.5f / 5.0f, 0.0f / 5.0f},
+        {0.5f / 5.0f, 0.5f / 5.0f, -0.5f / 5.0f},
+        {1.5f / 5.0f, -1.5f / 5.0f, -1.5f / 5.0f},
+    });
+static_assert(BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS.size() ==
+                  BEZIER_SURFACE_TOTAL_CONTROL_POINTS,
+    "Update BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS when "
+    "changing Bezier surface degrees.");
 
 extern std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
     modelviewMatrices;

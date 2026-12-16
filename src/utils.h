@@ -5,6 +5,8 @@
 #include <optional>
 #include <vector>
 
+enum class RandomPointDimensions { TWO_D, THREE_D };
+
 inline std::array<GLint, 4> getViewport() {
   std::array<GLint, 4> viewport;
   glGetIntegerv(GL_VIEWPORT, viewport.data());
@@ -18,8 +20,6 @@ inline std::array<GLdouble, 16> getProjectionMatrix() {
 }
 
 void windowResized(int newWidth, int newHeight);
-
-enum class RandomPointDimensions { TWO_D, THREE_D };
 
 bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
     std::size_t pointsNeeded, RandomPointDimensions pointDimensions);

@@ -183,9 +183,11 @@ void bezierSurfacePaint() {
   glColor3fv(SURFACE_CORNER_CONTROL_POINT_COLOR.data());
   glBegin(GL_POINTS);
   for (std::size_t cornerIndex : BEZIER_SURFACE_CORNER_INDICES) {
-    const std::array<GLfloat, 3> &cornerPoint =
-        bezierSurfaceControlPoints[cornerIndex];
-    glVertex3fv(cornerPoint.data());
+    if (cornerIndex < bezierSurfaceControlPoints.size()) {
+      const std::array<GLfloat, 3> &cornerPoint =
+          bezierSurfaceControlPoints[cornerIndex];
+      glVertex3fv(cornerPoint.data());
+    }
   }
   glEnd();
 
@@ -208,36 +210,43 @@ void bezierSurfacePaint() {
   glEnd();
 
   // Draw surface
-  if (displaySurfaceAsSurface) {
-    for (std::size_t rowIndex = 0;
-        rowIndex < BEZIER_SURFACE_NUMBER_OF_ROW_POINTS - 1; rowIndex++) {
-      glBegin(GL_QUAD_STRIP);
-      for (std::size_t columnIndex = 0;
-          columnIndex < BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS; columnIndex++) {
-        std::size_t nextRowPointIndex =
-            (rowIndex + 1) * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
-            columnIndex;
-        std::size_t currentRowPointIndex =
-            rowIndex * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS + columnIndex;
+  const std::size_t expectedSurfacePointCount =
+      BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS *
+      BEZIER_SURFACE_NUMBER_OF_ROW_POINTS;
+  if (bezierSurfaceSurfacePoints.size() == expectedSurfacePointCount &&
+      bezierSurfaceSurfaceColors.size() == expectedSurfacePointCount) {
+    if (displaySurfaceAsSurface) {
+      for (std::size_t rowIndex = 0;
+          rowIndex < BEZIER_SURFACE_NUMBER_OF_ROW_POINTS - 1; rowIndex++) {
+        glBegin(GL_QUAD_STRIP);
+        for (std::size_t columnIndex = 0;
+            columnIndex < BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS;
+            columnIndex++) {
+          std::size_t nextRowPointIndex =
+              (rowIndex + 1) * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS +
+              columnIndex;
+          std::size_t currentRowPointIndex =
+              rowIndex * BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS + columnIndex;
 
-        glColor3fv(bezierSurfaceSurfaceColors[nextRowPointIndex].data());
-        glVertex3fv(bezierSurfaceSurfacePoints[nextRowPointIndex].data());
-        glColor3fv(bezierSurfaceSurfaceColors[currentRowPointIndex].data());
-        glVertex3fv(bezierSurfaceSurfacePoints[currentRowPointIndex].data());
+          glColor3fv(bezierSurfaceSurfaceColors[nextRowPointIndex].data());
+          glVertex3fv(bezierSurfaceSurfacePoints[nextRowPointIndex].data());
+          glColor3fv(bezierSurfaceSurfaceColors[currentRowPointIndex].data());
+          glVertex3fv(bezierSurfaceSurfacePoints[currentRowPointIndex].data());
+        }
+        glEnd();
+      }
+    } else {
+      glPointSize(SURFACE_SAMPLE_POINT_SIZE);
+      glBegin(GL_POINTS);
+      for (std::size_t surfacePointIndex = 0;
+          surfacePointIndex < bezierSurfaceSurfacePoints.size();
+          surfacePointIndex++) {
+        const std::array<GLfloat, 3> &surfacePoint =
+            bezierSurfaceSurfacePoints[surfacePointIndex];
+        glColor3fv(bezierSurfaceSurfaceColors[surfacePointIndex].data());
+        glVertex3fv(surfacePoint.data());
       }
       glEnd();
     }
-  } else {
-    glPointSize(SURFACE_SAMPLE_POINT_SIZE);
-    glBegin(GL_POINTS);
-    for (std::size_t surfacePointIndex = 0;
-        surfacePointIndex < bezierSurfaceSurfacePoints.size();
-        surfacePointIndex++) {
-      const std::array<GLfloat, 3> &surfacePoint =
-          bezierSurfaceSurfacePoints[surfacePointIndex];
-      glColor3fv(bezierSurfaceSurfaceColors[surfacePointIndex].data());
-      glVertex3fv(surfacePoint.data());
-    }
-    glEnd();
   }
 }

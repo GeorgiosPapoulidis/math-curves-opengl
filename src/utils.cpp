@@ -58,19 +58,11 @@ static std::array<GLfloat, 3> hsvToRgb(
       bluePrime + brightnessOffset};
 }
 
-static std::array<std::array<GLfloat, 3>, 4> computeDefaultBezierSurfaceCorners(
-    GLfloat viewportWidth, GLfloat viewportHeight,
-    GLfloat minimumViewportDimension) {
-  return {{
-      {-1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
-          1.5f / 5.0f * minimumViewportDimension},
-      {-1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
-          -1.5f / 5.0f * minimumViewportDimension},
-      {1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
-          1.5f / 5.0f * minimumViewportDimension},
-      {1.5f / 5.0f * viewportWidth, -1.5f / 5.0f * viewportHeight,
-          -1.5f / 5.0f * minimumViewportDimension},
-  }};
+static std::array<GLfloat, 3> scaleSurfacePointByViewport(
+    const std::array<GLfloat, 3> &ratios, GLfloat viewportWidth,
+    GLfloat viewportHeight, GLfloat minimumViewportDimension) {
+  return {ratios[0] * viewportWidth, ratios[1] * viewportHeight,
+      ratios[2] * minimumViewportDimension};
 }
 
 void windowResized(int newWidth, int newHeight) {
@@ -203,55 +195,19 @@ std::array<GLfloat, 3> computeBrightColor(const std::array<GLfloat, 3> &point) {
 
 std::vector<std::array<GLfloat, 3>>
 getBezierSurfaceControlPointsDefaultPoints() {
-  static_assert(
-      BEZIER_SURFACE_COLUMN_DEGREE == 3 && BEZIER_SURFACE_ROW_DEGREE == 3,
-      "Update getBezierSurfaceControlPointsDefaultPoints() when changing "
-      "Bezier surface degrees.");
   const std::array<GLint, 4> viewport = getViewport();
   GLfloat viewportWidth = static_cast<GLfloat>(viewport[2]);
   GLfloat viewportHeight = static_cast<GLfloat>(viewport[3]);
   GLfloat minimumViewportDimension = std::min(viewportWidth, viewportHeight);
-  const std::array<std::array<GLfloat, 3>, 4> corners =
-      computeDefaultBezierSurfaceCorners(
-          viewportWidth, viewportHeight, minimumViewportDimension);
 
-  return std::vector<std::array<GLfloat, 3>>{
-      // Row 0 (low X)
-      corners[0],
-      {-1.5f / 5.0f * viewportWidth, -0.5f / 5.0f * viewportHeight,
-          0.0f / 5.0f * minimumViewportDimension},
-      {-1.0f / 5.0f * viewportWidth, 0.5f / 5.0f * viewportHeight,
-          -1.0f / 5.0f * minimumViewportDimension},
-      corners[1],
-
-      // Row 1
-      {-0.5f / 5.0f * viewportWidth, -1.0f / 5.0f * viewportHeight,
-          0.5f / 5.0f * minimumViewportDimension},
-      {-0.5f / 5.0f * viewportWidth, 0.0f / 5.0f * viewportHeight,
-          -0.5f / 5.0f * minimumViewportDimension},
-      {0.5f / 5.0f * viewportWidth, 1.0f / 5.0f * viewportHeight,
-          0.0f / 5.0f * minimumViewportDimension},
-      {-1.0f / 5.0f * viewportWidth, -1.0f / 5.0f * viewportHeight,
-          -1.0f / 5.0f * minimumViewportDimension},
-
-      // Row 2
-      {0.5f / 5.0f * viewportWidth, -1.0f / 5.0f * viewportHeight,
-          -0.5f / 5.0f * minimumViewportDimension},
-      {0.5f / 5.0f * viewportWidth, 0.0f / 5.0f * viewportHeight,
-          0.5f / 5.0f * minimumViewportDimension},
-      {1.0f / 5.0f * viewportWidth, 1.0f / 5.0f * viewportHeight,
-          -1.0f / 5.0f * minimumViewportDimension},
-      {-1.0f / 5.0f * viewportWidth, 0.0f / 5.0f * viewportHeight,
-          0.0f / 5.0f * minimumViewportDimension},
-
-      // Row 3 (high X)
-      corners[2],
-      {1.5f / 5.0f * viewportWidth, -0.5f / 5.0f * viewportHeight,
-          0.0f / 5.0f * minimumViewportDimension},
-      {0.5f / 5.0f * viewportWidth, 0.5f / 5.0f * viewportHeight,
-          -0.5f / 5.0f * minimumViewportDimension},
-      corners[3],
-  };
+  std::vector<std::array<GLfloat, 3>> defaultPoints;
+  defaultPoints.reserve(BEZIER_SURFACE_TOTAL_CONTROL_POINTS);
+  for (const std::array<GLfloat, 3> &ratios :
+      BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS) {
+    defaultPoints.emplace_back(scaleSurfacePointByViewport(
+        ratios, viewportWidth, viewportHeight, minimumViewportDimension));
+  }
+  return defaultPoints;
 }
 
 void applyDefaultBezierSurfaceCorners(
@@ -262,13 +218,10 @@ void applyDefaultBezierSurfaceCorners(
   GLfloat viewportWidth = static_cast<GLfloat>(viewport[2]);
   GLfloat viewportHeight = static_cast<GLfloat>(viewport[3]);
   GLfloat minimumViewportDimension = std::min(viewportWidth, viewportHeight);
-  const std::array<std::array<GLfloat, 3>, 4> corners =
-      computeDefaultBezierSurfaceCorners(
-          viewportWidth, viewportHeight, minimumViewportDimension);
 
-  for (std::size_t cornerIndex = 0;
-      cornerIndex < BEZIER_SURFACE_CORNER_INDICES.size(); cornerIndex++) {
-    controlPoints[BEZIER_SURFACE_CORNER_INDICES[cornerIndex]] =
-        corners[cornerIndex];
+  for (std::size_t cornerIndex : BEZIER_SURFACE_CORNER_INDICES) {
+    controlPoints[cornerIndex] = scaleSurfacePointByViewport(
+        BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS[cornerIndex],
+        viewportWidth, viewportHeight, minimumViewportDimension);
   }
 }

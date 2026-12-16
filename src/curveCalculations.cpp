@@ -156,6 +156,10 @@ void calculateBSplinesCurvePoints() {
 void calculateBezierSurfaceSurfacePoints() {
   bezierSurfaceSurfacePoints.clear();
   bezierSurfaceSurfaceColors.clear();
+  if (bezierSurfaceControlPoints.size() !=
+      BEZIER_SURFACE_TOTAL_CONTROL_POINTS) {
+    return;
+  }
   const std::size_t totalPoints = BEZIER_SURFACE_NUMBER_OF_COLUMN_POINTS *
                                   BEZIER_SURFACE_NUMBER_OF_ROW_POINTS;
   bezierSurfaceSurfacePoints.reserve(totalPoints);

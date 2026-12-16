@@ -82,7 +82,9 @@ static void menuHandler(int menuOption) {
       bSplinesCurvePoints.clear();
       break;
     case BEZIER_SURFACE_QUESTION_ID:
-      std::cerr << "Clear points is not supported for Bezier Surface.\n";
+      bezierSurfaceControlPoints.clear();
+      bezierSurfaceSurfacePoints.clear();
+      bezierSurfaceSurfaceColors.clear();
       break;
     default:
       std::cerr << "Invalid question ID for clearing points.\n";
@@ -91,23 +93,13 @@ static void menuHandler(int menuOption) {
     break;
   case RELOAD_DEFAULT_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
-    case BEZIER_SPLINES_QUESTION_ID:
-      std::cerr
-          << "Reload default points is not supported for Bezier Splines.\n";
-      break;
-    case CLOSED_BEZIER_CURVE_QUESTION_ID:
-      std::cerr << "Reload default points is not supported for Closed Bezier "
-                   "Curve.\n";
-      break;
-    case B_SPLINES_QUESTION_ID:
-      std::cerr << "Reload default points is not supported for B-Splines.\n";
-      break;
     case BEZIER_SURFACE_QUESTION_ID:
       bezierSurfaceControlPoints = getBezierSurfaceControlPointsDefaultPoints();
       calculateBezierSurfaceSurfacePoints();
       break;
     default:
-      std::cerr << "Invalid question ID for reloading default points.\n";
+      std::cerr
+          << "Reload default points is not supported for this question.\n";
       break;
     }
     break;
@@ -195,11 +187,8 @@ static void menuHandler(int menuOption) {
       }
       calculateBSplinesCurvePoints();
       break;
-    case BEZIER_SURFACE_QUESTION_ID:
-      std::cerr << "Random 2D points is not supported for Bezier Surface.\n";
-      break;
     default:
-      std::cerr << "Invalid question ID for random 2D point selection.\n";
+      std::cerr << "Random 2D points is not supported for this question.\n";
       break;
     }
     break;
@@ -284,6 +273,7 @@ static void createMenus() {
   glutAddMenuEntry("2 Cubic B-Splines", B_SPLINES_MENU_OPTION);
   glutAddMenuEntry(
       "Bicubic Surface with 16 Control Points", BEZIER_SURFACE_MENU_OPTION);
+  glutAddMenuEntry("Clear All Points", CLEAR_POINTS_MENU_OPTION);
   glutAddMenuEntry("Reload Default Points", RELOAD_DEFAULT_POINTS_MENU_OPTION);
   glutAddMenuEntry("Select Random Points", RANDOM_POINTS_MENU_OPTION);
   glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION);
