@@ -58,9 +58,9 @@ static std::array<GLfloat, 3> hsvToRgb(
       bluePrime + brightnessOffset};
 }
 
-static std::array<GLfloat, 3> scaleSurfacePointByViewport(
-    const std::array<GLfloat, 3> &ratios, GLfloat viewportWidth,
-    GLfloat viewportHeight, GLfloat minimumViewportDimension) {
+static std::array<double, 3> scaleSurfacePointByViewport(
+    const std::array<double, 3> &ratios, double viewportWidth,
+    double viewportHeight, double minimumViewportDimension) {
   return {ratios[0] * viewportWidth, ratios[1] * viewportHeight,
       ratios[2] * minimumViewportDimension};
 }
@@ -83,9 +83,9 @@ void windowResized(int newWidth, int newHeight) {
       -halfWidth, halfWidth, -halfHeight, halfHeight, -halfDepth, halfDepth);
 }
 
-bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
+bool randomizeControlPoints(std::vector<std::array<double, 3>> &controlPoints,
     std::size_t pointsNeeded, RandomPointDimensions pointDimensions) {
-  std::vector<std::array<GLfloat, 3>> newControlPoints(pointsNeeded);
+  std::vector<std::array<double, 3>> newControlPoints(pointsNeeded);
 
   const std::array<GLdouble, 16> &modelviewMatrix =
       modelviewMatrices[currentQuestionID];
@@ -124,8 +124,7 @@ bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
       return false;
     }
 
-    newControlPoints[pointIndex] = {static_cast<GLfloat>(worldX),
-        static_cast<GLfloat>(worldY), static_cast<GLfloat>(worldZ)};
+    newControlPoints[pointIndex] = {worldX, worldY, worldZ};
   }
 
   controlPoints = std::move(newControlPoints);
@@ -134,7 +133,7 @@ bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
 
 std::optional<std::size_t> getProjectedPointClosestToMouse(
     double maximumDistance,
-    const std::vector<std::array<GLfloat, 3>> &controlPoints, int windowX,
+    const std::vector<std::array<double, 3>> &controlPoints, int windowX,
     int windowY) {
   assert(maximumDistance >= 0.0 &&
          "Maximum point selection distance cannot be negative.");
@@ -151,12 +150,11 @@ std::optional<std::size_t> getProjectedPointClosestToMouse(
     GLdouble windowPointProjectionX, windowPointProjectionY,
         windowPointProjectionZ;
 
-    if (gluProject(static_cast<GLdouble>(controlPoints[controlPointIndex][0]),
-            static_cast<GLdouble>(controlPoints[controlPointIndex][1]),
-            static_cast<GLdouble>(controlPoints[controlPointIndex][2]),
-            modelviewMatrix.data(), projectionMatrix.data(), viewport.data(),
-            &windowPointProjectionX, &windowPointProjectionY,
-            &windowPointProjectionZ) == GL_FALSE) {
+    if (gluProject(controlPoints[controlPointIndex][0],
+            controlPoints[controlPointIndex][1],
+            controlPoints[controlPointIndex][2], modelviewMatrix.data(),
+            projectionMatrix.data(), viewport.data(), &windowPointProjectionX,
+            &windowPointProjectionY, &windowPointProjectionZ) == GL_FALSE) {
       std::cerr << "Failed to project control point while finding closest "
                    "point to mouse.\n";
       return std::nullopt;
@@ -175,34 +173,33 @@ std::optional<std::size_t> getProjectedPointClosestToMouse(
   return closestPointIndex;
 }
 
-std::array<GLfloat, 3> computeBrightColor(const std::array<GLfloat, 3> &point) {
-  GLfloat pointX = point[0];
-  GLfloat pointY = point[1];
-  GLfloat pointZ = point[2];
+std::array<GLfloat, 3> computeBrightColor(const std::array<double, 3> &point) {
+  double pointX = point[0];
+  double pointY = point[1];
+  double pointZ = point[2];
 
   // Color changes as the point rotates around the Z axis.
-  GLfloat hue =
-      std::atan2(pointY, pointX) * 180.0f / std::numbers::pi_v<GLfloat>;
-  if (hue < 0.0f) {
-    hue += 360.0f;
+  double hue = std::atan2(pointY, pointX) * 180.0 / std::numbers::pi;
+  if (hue < 0.0) {
+    hue += 360.0;
   }
 
   // Give points at different depths gradually different colors
   hue += pointZ * SURFACE_DEPTH_HUE_MULTIPLIER;
 
-  return hsvToRgb(hue, 1.0f, 1.0f);
+  return hsvToRgb(static_cast<GLfloat>(hue), 1.0f, 1.0f);
 }
 
-std::vector<std::array<GLfloat, 3>>
+std::vector<std::array<double, 3>>
 getBezierSurfaceControlPointsDefaultPoints() {
   const std::array<GLint, 4> viewport = getViewport();
-  GLfloat viewportWidth = static_cast<GLfloat>(viewport[2]);
-  GLfloat viewportHeight = static_cast<GLfloat>(viewport[3]);
-  GLfloat minimumViewportDimension = std::min(viewportWidth, viewportHeight);
+  double viewportWidth = static_cast<double>(viewport[2]);
+  double viewportHeight = static_cast<double>(viewport[3]);
+  double minimumViewportDimension = std::min(viewportWidth, viewportHeight);
 
-  std::vector<std::array<GLfloat, 3>> defaultPoints;
+  std::vector<std::array<double, 3>> defaultPoints;
   defaultPoints.reserve(BEZIER_SURFACE_TOTAL_CONTROL_POINTS);
-  for (const std::array<GLfloat, 3> &ratios :
+  for (const std::array<double, 3> &ratios :
       BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS) {
     defaultPoints.emplace_back(scaleSurfacePointByViewport(
         ratios, viewportWidth, viewportHeight, minimumViewportDimension));
@@ -211,13 +208,13 @@ getBezierSurfaceControlPointsDefaultPoints() {
 }
 
 void applyDefaultBezierSurfaceCorners(
-    std::vector<std::array<GLfloat, 3>> &controlPoints) {
+    std::vector<std::array<double, 3>> &controlPoints) {
   assert(controlPoints.size() == BEZIER_SURFACE_TOTAL_CONTROL_POINTS &&
          "Bezier surface control points size mismatch.");
   const std::array<GLint, 4> viewport = getViewport();
-  GLfloat viewportWidth = static_cast<GLfloat>(viewport[2]);
-  GLfloat viewportHeight = static_cast<GLfloat>(viewport[3]);
-  GLfloat minimumViewportDimension = std::min(viewportWidth, viewportHeight);
+  double viewportWidth = static_cast<double>(viewport[2]);
+  double viewportHeight = static_cast<double>(viewport[3]);
+  double minimumViewportDimension = std::min(viewportWidth, viewportHeight);
 
   for (std::size_t cornerIndex : BEZIER_SURFACE_CORNER_INDICES) {
     controlPoints[cornerIndex] = scaleSurfacePointByViewport(

@@ -21,18 +21,17 @@ inline std::array<GLdouble, 16> getProjectionMatrix() {
 
 void windowResized(int newWidth, int newHeight);
 
-bool randomizeControlPoints(std::vector<std::array<GLfloat, 3>> &controlPoints,
+bool randomizeControlPoints(std::vector<std::array<double, 3>> &controlPoints,
     std::size_t pointsNeeded, RandomPointDimensions pointDimensions);
 
 std::optional<std::size_t> getProjectedPointClosestToMouse(
     double maximumDistance,
-    const std::vector<std::array<GLfloat, 3>> &controlPoints, int windowX,
+    const std::vector<std::array<double, 3>> &controlPoints, int windowX,
     int windowY);
 
-std::array<GLfloat, 3> computeBrightColor(const std::array<GLfloat, 3> &point);
+std::array<GLfloat, 3> computeBrightColor(const std::array<double, 3> &point);
 
-std::vector<std::array<GLfloat, 3>>
-getBezierSurfaceControlPointsDefaultPoints();
+std::vector<std::array<double, 3>> getBezierSurfaceControlPointsDefaultPoints();
 
 void applyDefaultBezierSurfaceCorners(
-    std::vector<std::array<GLfloat, 3>> &controlPoints);
+    std::vector<std::array<double, 3>> &controlPoints);

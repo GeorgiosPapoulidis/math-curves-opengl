@@ -73,7 +73,7 @@ inline constexpr std::array<GLfloat, 3> SURFACE_CORNER_CONTROL_POINT_COLOR = {
     1.0f, 0.0f, 1.0f};
 inline constexpr std::array<GLfloat, 3> SURFACE_INTERIOR_CONTROL_POINT_COLOR = {
     1.0f, 0.0f, 0.0f};
-inline constexpr GLfloat SURFACE_DEPTH_HUE_MULTIPLIER = 2.0f;
+inline constexpr double SURFACE_DEPTH_HUE_MULTIPLIER = 2.0;
 template <std::size_t ChannelCount>
 constexpr bool areColorChannelsInUnitRange(
     const std::array<GLfloat, ChannelCount> &color) {
@@ -100,19 +100,19 @@ static_assert(
 inline constexpr double RANDOM_POINT_VIEWPORT_MARGIN =
     (1.0 - RANDOM_POINT_VIEWPORT_SPAN) / 2.0;
 
-inline constexpr GLfloat X_AXIS_MOVEMENT_INCREMENT = 10.0f;
-inline constexpr GLfloat Y_AXIS_MOVEMENT_INCREMENT = 10.0f;
-inline constexpr GLfloat Z_AXIS_MOVEMENT_INCREMENT = 10.0f;
+inline constexpr double X_AXIS_MOVEMENT_INCREMENT = 10.0;
+inline constexpr double Y_AXIS_MOVEMENT_INCREMENT = 10.0;
+inline constexpr double Z_AXIS_MOVEMENT_INCREMENT = 10.0;
 
-inline constexpr GLfloat X_AXIS_ROTATION_INCREMENT_DEGREES = 10.0f;
-inline constexpr GLfloat Y_AXIS_ROTATION_INCREMENT_DEGREES = 10.0f;
-inline constexpr GLfloat Z_AXIS_ROTATION_INCREMENT_DEGREES = 10.0f;
-static_assert(X_AXIS_MOVEMENT_INCREMENT > 0.0f &&
-                  Y_AXIS_MOVEMENT_INCREMENT > 0.0f &&
-                  Z_AXIS_MOVEMENT_INCREMENT > 0.0f &&
-                  X_AXIS_ROTATION_INCREMENT_DEGREES > 0.0f &&
-                  Y_AXIS_ROTATION_INCREMENT_DEGREES > 0.0f &&
-                  Z_AXIS_ROTATION_INCREMENT_DEGREES > 0.0f,
+inline constexpr double X_AXIS_ROTATION_INCREMENT_DEGREES = 10.0;
+inline constexpr double Y_AXIS_ROTATION_INCREMENT_DEGREES = 10.0;
+inline constexpr double Z_AXIS_ROTATION_INCREMENT_DEGREES = 10.0;
+static_assert(X_AXIS_MOVEMENT_INCREMENT > 0.0 &&
+                  Y_AXIS_MOVEMENT_INCREMENT > 0.0 &&
+                  Z_AXIS_MOVEMENT_INCREMENT > 0.0 &&
+                  X_AXIS_ROTATION_INCREMENT_DEGREES > 0.0 &&
+                  Y_AXIS_ROTATION_INCREMENT_DEGREES > 0.0 &&
+                  Z_AXIS_ROTATION_INCREMENT_DEGREES > 0.0,
     "All axis movement and rotation increments must be > 0.");
 
 inline constexpr double MOUSE_DRAG_SENSITIVITY = 5.0;
@@ -186,30 +186,30 @@ inline constexpr std::array<std::size_t, 4> BEZIER_SURFACE_CORNER_INDICES = {0,
     (BEZIER_SURFACE_ROW_DEGREE * BEZIER_SURFACE_CONTROL_POINT_COLUMNS) +
         BEZIER_SURFACE_COLUMN_DEGREE};
 inline constexpr auto BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS =
-    std::to_array<std::array<GLfloat, 3>>({
+    std::to_array<std::array<double, 3>>({
         // Row 0 (low X)
-        {-1.5f / 5.0f, -1.5f / 5.0f, 1.5f / 5.0f},
-        {-1.5f / 5.0f, -0.5f / 5.0f, 0.0f / 5.0f},
-        {-1.0f / 5.0f, 0.5f / 5.0f, -1.0f / 5.0f},
-        {-1.5f / 5.0f, -1.5f / 5.0f, -1.5f / 5.0f},
+        {-1.5 / 5.0, -1.5 / 5.0, 1.5 / 5.0},
+        {-1.5 / 5.0, -0.5 / 5.0, 0.0 / 5.0},
+        {-1.0 / 5.0, 0.5 / 5.0, -1.0 / 5.0},
+        {-1.5 / 5.0, -1.5 / 5.0, -1.5 / 5.0},
 
         // Row 1
-        {-0.5f / 5.0f, -1.0f / 5.0f, 0.5f / 5.0f},
-        {-0.5f / 5.0f, 0.0f / 5.0f, -0.5f / 5.0f},
-        {0.5f / 5.0f, 1.0f / 5.0f, 0.0f / 5.0f},
-        {-1.0f / 5.0f, -1.0f / 5.0f, -1.0f / 5.0f},
+        {-0.5 / 5.0, -1.0 / 5.0, 0.5 / 5.0},
+        {-0.5 / 5.0, 0.0 / 5.0, -0.5 / 5.0},
+        {0.5 / 5.0, 1.0 / 5.0, 0.0 / 5.0},
+        {-1.0 / 5.0, -1.0 / 5.0, -1.0 / 5.0},
 
         // Row 2
-        {0.5f / 5.0f, -1.0f / 5.0f, -0.5f / 5.0f},
-        {0.5f / 5.0f, 0.0f / 5.0f, 0.5f / 5.0f},
-        {1.0f / 5.0f, 1.0f / 5.0f, -1.0f / 5.0f},
-        {-1.0f / 5.0f, 0.0f / 5.0f, 0.0f / 5.0f},
+        {0.5 / 5.0, -1.0 / 5.0, -0.5 / 5.0},
+        {0.5 / 5.0, 0.0 / 5.0, 0.5 / 5.0},
+        {1.0 / 5.0, 1.0 / 5.0, -1.0 / 5.0},
+        {-1.0 / 5.0, 0.0 / 5.0, 0.0 / 5.0},
 
         // Row 3 (high X)
-        {1.5f / 5.0f, -1.5f / 5.0f, 1.5f / 5.0f},
-        {1.5f / 5.0f, -0.5f / 5.0f, 0.0f / 5.0f},
-        {0.5f / 5.0f, 0.5f / 5.0f, -0.5f / 5.0f},
-        {1.5f / 5.0f, -1.5f / 5.0f, -1.5f / 5.0f},
+        {1.5 / 5.0, -1.5 / 5.0, 1.5 / 5.0},
+        {1.5 / 5.0, -0.5 / 5.0, 0.0 / 5.0},
+        {0.5 / 5.0, 0.5 / 5.0, -0.5 / 5.0},
+        {1.5 / 5.0, -1.5 / 5.0, -1.5 / 5.0},
     });
 static_assert(BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS.size() ==
                   BEZIER_SURFACE_TOTAL_CONTROL_POINTS,
@@ -245,19 +245,19 @@ extern bool displaySurfaceAsSurface;
 
 extern std::optional<std::size_t> bezierSplinesSelectedPointIndex;
 extern bool bezierSplinesCreatingNewPoint;
-extern std::vector<std::array<GLfloat, 3>> bezierSplinesControlPoints;
-extern std::vector<std::array<GLfloat, 3>> bezierSplinesCurvePoints;
+extern std::vector<std::array<double, 3>> bezierSplinesControlPoints;
+extern std::vector<std::array<double, 3>> bezierSplinesCurvePoints;
 
 extern std::optional<std::size_t> closedBezierCurveSelectedPointIndex;
 extern bool closedBezierCurveCreatingNewPoint;
-extern std::vector<std::array<GLfloat, 3>> closedBezierCurveControlPoints;
-extern std::vector<std::array<GLfloat, 3>> closedBezierCurveCurvePoints;
+extern std::vector<std::array<double, 3>> closedBezierCurveControlPoints;
+extern std::vector<std::array<double, 3>> closedBezierCurveCurvePoints;
 
 extern std::optional<std::size_t> bSplinesSelectedPointIndex;
 extern bool bSplinesCreatingNewPoint;
-extern std::vector<std::array<GLfloat, 3>> bSplinesControlPoints;
-extern std::vector<std::array<GLfloat, 3>> bSplinesCurvePoints;
+extern std::vector<std::array<double, 3>> bSplinesControlPoints;
+extern std::vector<std::array<double, 3>> bSplinesCurvePoints;
 
-extern std::vector<std::array<GLfloat, 3>> bezierSurfaceControlPoints;
-extern std::vector<std::array<GLfloat, 3>> bezierSurfaceSurfacePoints;
+extern std::vector<std::array<double, 3>> bezierSurfaceControlPoints;
+extern std::vector<std::array<double, 3>> bezierSurfaceSurfacePoints;
 extern std::vector<std::array<GLfloat, 3>> bezierSurfaceSurfaceColors;

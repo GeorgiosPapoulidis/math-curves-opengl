@@ -14,7 +14,7 @@
 #include <vector>
 
 static bool unprojectWindowClickToWorldPoint(
-    int windowX, int windowY, std::array<GLfloat, 3> &worldPoint) {
+    int windowX, int windowY, std::array<double, 3> &worldPoint) {
   GLdouble worldX, worldY, worldZ;
   if (gluUnProject(windowX, windowY, 0.5,
           modelviewMatrices[currentQuestionID].data(),
@@ -25,14 +25,13 @@ static bool unprojectWindowClickToWorldPoint(
     return false;
   }
 
-  worldPoint = {static_cast<GLfloat>(worldX), static_cast<GLfloat>(worldY),
-      static_cast<GLfloat>(worldZ)};
+  worldPoint = {worldX, worldY, worldZ};
   return true;
 }
 
 static bool unprojectDraggedControlPoint(
-    const std::array<GLfloat, 3> &currentPoint, int windowX, int windowY,
-    std::array<GLfloat, 3> &newWorldPoint) {
+    const std::array<double, 3> &currentPoint, int windowX, int windowY,
+    std::array<double, 3> &newWorldPoint) {
   const std::array<GLdouble, 16> projectionMatrix = getProjectionMatrix();
   const std::array<GLint, 4> viewport = getViewport();
 
@@ -54,8 +53,7 @@ static bool unprojectDraggedControlPoint(
     return false;
   }
 
-  newWorldPoint = {static_cast<GLfloat>(worldPointX),
-      static_cast<GLfloat>(worldPointY), static_cast<GLfloat>(worldPointZ)};
+  newWorldPoint = {worldPointX, worldPointY, worldPointZ};
   return true;
 }
 
@@ -87,7 +85,7 @@ void mouse(int button, int state, int windowX, int windowY) {
         bezierSplinesCreatingNewPoint = true;
       } else if (bezierSplinesCreatingNewPoint) {
         bezierSplinesCreatingNewPoint = false;
-        std::array<GLfloat, 3> worldPoint;
+        std::array<double, 3> worldPoint;
         if (!unprojectWindowClickToWorldPoint(windowX, windowY, worldPoint)) {
           break;
         }
@@ -98,15 +96,15 @@ void mouse(int button, int state, int windowX, int windowY) {
                 1 &&
             bezierSplinesControlPoints.size() <
                 BEZIER_SPLINES_TOTAL_CONTROL_POINTS - 1) {
-          const std::array<GLfloat, 3> &connectionPoint =
+          const std::array<double, 3> &connectionPoint =
               bezierSplinesControlPoints.back();
-          const std::array<GLfloat, 3> &connectionPointMinusOne =
+          const std::array<double, 3> &connectionPointMinusOne =
               bezierSplinesControlPoints[bezierSplinesControlPoints.size() - 2];
 
-          bezierSplinesControlPoints.emplace_back(std::array<GLfloat, 3>{
-              2.0f * connectionPoint[0] - connectionPointMinusOne[0],
-              2.0f * connectionPoint[1] - connectionPointMinusOne[1],
-              2.0f * connectionPoint[2] - connectionPointMinusOne[2]});
+          bezierSplinesControlPoints.emplace_back(std::array<double, 3>{
+              2.0 * connectionPoint[0] - connectionPointMinusOne[0],
+              2.0 * connectionPoint[1] - connectionPointMinusOne[1],
+              2.0 * connectionPoint[2] - connectionPointMinusOne[2]});
         }
 
         calculateBezierSplinesCurvePoints();
@@ -133,7 +131,7 @@ void mouse(int button, int state, int windowX, int windowY) {
         closedBezierCurveCreatingNewPoint = true;
       } else if (closedBezierCurveCreatingNewPoint) {
         closedBezierCurveCreatingNewPoint = false;
-        std::array<GLfloat, 3> worldPoint;
+        std::array<double, 3> worldPoint;
         if (!unprojectWindowClickToWorldPoint(windowX, windowY, worldPoint)) {
           break;
         }
@@ -142,7 +140,7 @@ void mouse(int button, int state, int windowX, int windowY) {
         // Make the last point be the same as the first one
         if (closedBezierCurveControlPoints.size() ==
             CLOSED_BEZIER_CURVE_DEGREE_OF_BEZIER_CURVE) {
-          std::array<GLfloat, 3> firstControlPoint =
+          std::array<double, 3> firstControlPoint =
               closedBezierCurveControlPoints[0];
           closedBezierCurveControlPoints.emplace_back(firstControlPoint);
         }
@@ -168,7 +166,7 @@ void mouse(int button, int state, int windowX, int windowY) {
         bSplinesCreatingNewPoint = true;
       } else if (bSplinesCreatingNewPoint) {
         bSplinesCreatingNewPoint = false;
-        std::array<GLfloat, 3> worldPoint;
+        std::array<double, 3> worldPoint;
         if (!unprojectWindowClickToWorldPoint(windowX, windowY, worldPoint)) {
           break;
         }
@@ -212,15 +210,12 @@ void motion(int windowX, int windowY) {
         previousModelviewMatrices[currentQuestionID];
 
     if (zKeyHeldDown) {
-      GLfloat zTranslation =
-          static_cast<GLfloat>(windowY - previousMouseWindowY);
-      moveCamera(0.0f, 0.0f, zTranslation);
+      double zTranslation = windowY - previousMouseWindowY;
+      moveCamera(0.0, 0.0, zTranslation);
     } else {
-      GLfloat xTranslation =
-          static_cast<GLfloat>(windowX - previousMouseWindowX);
-      GLfloat yTranslation =
-          static_cast<GLfloat>(windowY - previousMouseWindowY);
-      moveCamera(xTranslation, yTranslation, 0.0f);
+      double xTranslation = windowX - previousMouseWindowX;
+      double yTranslation = windowY - previousMouseWindowY;
+      moveCamera(xTranslation, yTranslation, 0.0);
     }
     return;
   }
@@ -270,10 +265,10 @@ void motion(int windowX, int windowY) {
         angleDifferenceRadians += 2.0 * std::numbers::pi;
       }
 
-      GLfloat angleDifferenceDegrees = static_cast<GLfloat>(
-          angleDifferenceRadians * (180.0 / std::numbers::pi));
+      double angleDifferenceDegrees =
+          angleDifferenceRadians * (180.0 / std::numbers::pi);
 
-      rotateCamera(angleDifferenceDegrees, 0.0f, 0.0f, 1.0f);
+      rotateCamera(angleDifferenceDegrees, 0.0, 0.0, 1.0);
     } else {
       modelviewMatrices[currentQuestionID] =
           previousModelviewMatrices[currentQuestionID];
@@ -285,14 +280,12 @@ void motion(int windowX, int windowY) {
           std::sqrt(dragDeltaX * dragDeltaX + dragDeltaY * dragDeltaY);
 
       if (dragDistance > 0.0) {
-        GLfloat rotationAxisX =
-            static_cast<GLfloat>(-dragDeltaY / dragDistance);
-        GLfloat rotationAxisY = static_cast<GLfloat>(dragDeltaX / dragDistance);
+        double rotationAxisX = -dragDeltaY / dragDistance;
+        double rotationAxisY = dragDeltaX / dragDistance;
 
-        GLfloat rotationAngleDegrees =
-            static_cast<GLfloat>(dragDistance / MOUSE_DRAG_SENSITIVITY);
+        double rotationAngleDegrees = dragDistance / MOUSE_DRAG_SENSITIVITY;
 
-        rotateCamera(rotationAngleDegrees, rotationAxisX, rotationAxisY, 0.0f);
+        rotateCamera(rotationAngleDegrees, rotationAxisX, rotationAxisY, 0.0);
       } else {
         glutPostRedisplay();
       }
@@ -307,7 +300,7 @@ void motion(int windowX, int windowY) {
       if (bezierSplinesSelectedPointIndex.has_value()) {
         const std::size_t selectedIndex =
             bezierSplinesSelectedPointIndex.value();
-        std::array<GLfloat, 3> draggedWorldPoint;
+        std::array<double, 3> draggedWorldPoint;
         if (!unprojectDraggedControlPoint(
                 bezierSplinesControlPoints[selectedIndex], windowX, windowY,
                 draggedWorldPoint)) {
@@ -349,16 +342,16 @@ void motion(int windowX, int windowY) {
         if (connectionPointIndex.has_value() &&
             mirroredHandleIndex.has_value() &&
             referenceHandleIndex.has_value()) {
-          std::array<GLfloat, 3> &mirroredHandle =
+          std::array<double, 3> &mirroredHandle =
               bezierSplinesControlPoints[mirroredHandleIndex.value()];
-          const std::array<GLfloat, 3> &connectionPoint =
+          const std::array<double, 3> &connectionPoint =
               bezierSplinesControlPoints[connectionPointIndex.value()];
-          const std::array<GLfloat, 3> &referenceHandle =
+          const std::array<double, 3> &referenceHandle =
               bezierSplinesControlPoints[referenceHandleIndex.value()];
 
-          mirroredHandle[0] = 2.0f * connectionPoint[0] - referenceHandle[0];
-          mirroredHandle[1] = 2.0f * connectionPoint[1] - referenceHandle[1];
-          mirroredHandle[2] = 2.0f * connectionPoint[2] - referenceHandle[2];
+          mirroredHandle[0] = 2.0 * connectionPoint[0] - referenceHandle[0];
+          mirroredHandle[1] = 2.0 * connectionPoint[1] - referenceHandle[1];
+          mirroredHandle[2] = 2.0 * connectionPoint[2] - referenceHandle[2];
         }
 
         calculateBezierSplinesCurvePoints();
@@ -370,7 +363,7 @@ void motion(int windowX, int windowY) {
       if (closedBezierCurveSelectedPointIndex.has_value()) {
         const std::size_t selectedIndex =
             closedBezierCurveSelectedPointIndex.value();
-        std::array<GLfloat, 3> draggedWorldPoint;
+        std::array<double, 3> draggedWorldPoint;
         if (!unprojectDraggedControlPoint(
                 closedBezierCurveControlPoints[selectedIndex], windowX, windowY,
                 draggedWorldPoint)) {
@@ -393,7 +386,7 @@ void motion(int windowX, int windowY) {
     case B_SPLINES_QUESTION_ID:
       if (bSplinesSelectedPointIndex.has_value()) {
         const std::size_t selectedIndex = bSplinesSelectedPointIndex.value();
-        std::array<GLfloat, 3> draggedWorldPoint;
+        std::array<double, 3> draggedWorldPoint;
         if (!unprojectDraggedControlPoint(bSplinesControlPoints[selectedIndex],
                 windowX, windowY, draggedWorldPoint)) {
           break;
@@ -421,9 +414,9 @@ void mouseWheel(int, int direction, int windowX, int windowY) {
   if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
       GLUT_ACTIVE_SHIFT) {
     if (direction > 0) {
-      moveCamera(0.0f, 0.0f, -Z_AXIS_MOVEMENT_INCREMENT);
+      moveCamera(0.0, 0.0, -Z_AXIS_MOVEMENT_INCREMENT);
     } else {
-      moveCamera(0.0f, 0.0f, Z_AXIS_MOVEMENT_INCREMENT);
+      moveCamera(0.0, 0.0, Z_AXIS_MOVEMENT_INCREMENT);
     }
     updateCameraDragAnchor(windowX, windowY);
     return;
@@ -433,9 +426,9 @@ void mouseWheel(int, int direction, int windowX, int windowY) {
   if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
       GLUT_ACTIVE_CTRL) {
     if (direction > 0) {
-      rotateCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 0.0f, 1.0f);
+      rotateCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
     } else {
-      rotateCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 0.0f, 1.0f);
+      rotateCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
     }
     updateCameraDragAnchor(windowX, windowY);
     return;

@@ -28,19 +28,19 @@ bool displaySurfaceAsSurface = DEFAULT_DISPLAY_SURFACE_AS_SURFACE;
 
 std::optional<std::size_t> bezierSplinesSelectedPointIndex = std::nullopt;
 bool bezierSplinesCreatingNewPoint = false;
-std::vector<std::array<GLfloat, 3>> bezierSplinesControlPoints;
-std::vector<std::array<GLfloat, 3>> bezierSplinesCurvePoints;
+std::vector<std::array<double, 3>> bezierSplinesControlPoints;
+std::vector<std::array<double, 3>> bezierSplinesCurvePoints;
 
 std::optional<std::size_t> closedBezierCurveSelectedPointIndex = std::nullopt;
 bool closedBezierCurveCreatingNewPoint = false;
-std::vector<std::array<GLfloat, 3>> closedBezierCurveControlPoints;
-std::vector<std::array<GLfloat, 3>> closedBezierCurveCurvePoints;
+std::vector<std::array<double, 3>> closedBezierCurveControlPoints;
+std::vector<std::array<double, 3>> closedBezierCurveCurvePoints;
 
 std::optional<std::size_t> bSplinesSelectedPointIndex = std::nullopt;
 bool bSplinesCreatingNewPoint = false;
-std::vector<std::array<GLfloat, 3>> bSplinesControlPoints;
-std::vector<std::array<GLfloat, 3>> bSplinesCurvePoints;
+std::vector<std::array<double, 3>> bSplinesControlPoints;
+std::vector<std::array<double, 3>> bSplinesCurvePoints;
 
-std::vector<std::array<GLfloat, 3>> bezierSurfaceControlPoints;
-std::vector<std::array<GLfloat, 3>> bezierSurfaceSurfacePoints;
+std::vector<std::array<double, 3>> bezierSurfaceControlPoints;
+std::vector<std::array<double, 3>> bezierSurfaceSurfacePoints;
 std::vector<std::array<GLfloat, 3>> bezierSurfaceSurfaceColors;

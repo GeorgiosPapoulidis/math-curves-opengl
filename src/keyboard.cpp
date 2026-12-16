@@ -104,18 +104,18 @@ void special(int key, int windowX, int windowY) {
   case GLUT_KEY_UP:
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (zKeyHeldDown) {
-        moveCamera(0.0f, 0.0f, -Z_AXIS_MOVEMENT_INCREMENT);
+        moveCamera(0.0, 0.0, -Z_AXIS_MOVEMENT_INCREMENT);
         updateCameraDragAnchor(windowX, windowY);
       } else {
-        moveCamera(0.0f, Y_AXIS_MOVEMENT_INCREMENT, 0.0f);
+        moveCamera(0.0, Y_AXIS_MOVEMENT_INCREMENT, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
-        rotateCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 0.0f, 1.0f);
+        rotateCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
         updateCameraDragAnchor(windowX, windowY);
       } else {
-        rotateCamera(-X_AXIS_ROTATION_INCREMENT_DEGREES, 1.0f, 0.0f, 0.0f);
+        rotateCamera(-X_AXIS_ROTATION_INCREMENT_DEGREES, 1.0, 0.0, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     }
@@ -123,18 +123,18 @@ void special(int key, int windowX, int windowY) {
   case GLUT_KEY_DOWN:
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (zKeyHeldDown) {
-        moveCamera(0.0f, 0.0f, Z_AXIS_MOVEMENT_INCREMENT);
+        moveCamera(0.0, 0.0, Z_AXIS_MOVEMENT_INCREMENT);
         updateCameraDragAnchor(windowX, windowY);
       } else {
-        moveCamera(0.0f, -Y_AXIS_MOVEMENT_INCREMENT, 0.0f);
+        moveCamera(0.0, -Y_AXIS_MOVEMENT_INCREMENT, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
-        rotateCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 0.0f, 1.0f);
+        rotateCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
         updateCameraDragAnchor(windowX, windowY);
       } else {
-        rotateCamera(X_AXIS_ROTATION_INCREMENT_DEGREES, 1.0f, 0.0f, 0.0f);
+        rotateCamera(X_AXIS_ROTATION_INCREMENT_DEGREES, 1.0, 0.0, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     }
@@ -142,15 +142,15 @@ void special(int key, int windowX, int windowY) {
   case GLUT_KEY_LEFT:
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (!zKeyHeldDown) {
-        moveCamera(-X_AXIS_MOVEMENT_INCREMENT, 0.0f, 0.0f);
+        moveCamera(-X_AXIS_MOVEMENT_INCREMENT, 0.0, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
-        rotateCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 0.0f, 1.0f);
+        rotateCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
         updateCameraDragAnchor(windowX, windowY);
       } else {
-        rotateCamera(-Y_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 1.0f, 0.0f);
+        rotateCamera(-Y_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 1.0, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     }
@@ -158,15 +158,15 @@ void special(int key, int windowX, int windowY) {
   case GLUT_KEY_RIGHT:
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (!zKeyHeldDown) {
-        moveCamera(X_AXIS_MOVEMENT_INCREMENT, 0.0f, 0.0f);
+        moveCamera(X_AXIS_MOVEMENT_INCREMENT, 0.0, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
-        rotateCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 0.0f, 1.0f);
+        rotateCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
         updateCameraDragAnchor(windowX, windowY);
       } else {
-        rotateCamera(Y_AXIS_ROTATION_INCREMENT_DEGREES, 0.0f, 1.0f, 0.0f);
+        rotateCamera(Y_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 1.0, 0.0);
         updateCameraDragAnchor(windowX, windowY);
       }
     }

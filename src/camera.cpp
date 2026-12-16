@@ -14,12 +14,11 @@ void resetCurrentCamera() {
   previousModelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
 }
 
-void moveCamera(
-    GLfloat translationX, GLfloat translationY, GLfloat translationZ) {
+void moveCamera(double translationX, double translationY, double translationZ) {
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
-  glTranslatef(translationX, translationY, translationZ);
+  glTranslated(translationX, translationY, translationZ);
 
   glMultMatrixd(modelviewMatrices[currentQuestionID].data());
   glGetDoublev(
@@ -28,12 +27,12 @@ void moveCamera(
   glutPostRedisplay();
 }
 
-void rotateCamera(GLfloat angleDegrees, GLfloat rotationAxisX,
-    GLfloat rotationAxisY, GLfloat rotationAxisZ) {
+void rotateCamera(double angleDegrees, double rotationAxisX,
+    double rotationAxisY, double rotationAxisZ) {
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
-  glRotatef(angleDegrees, rotationAxisX, rotationAxisY, rotationAxisZ);
+  glRotated(angleDegrees, rotationAxisX, rotationAxisY, rotationAxisZ);
 
   glMultMatrixd(modelviewMatrices[currentQuestionID].data());
   glGetDoublev(

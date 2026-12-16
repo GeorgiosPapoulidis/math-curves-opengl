@@ -125,7 +125,7 @@ static void menuHandler(int menuOption) {
         break;
       }
       {
-        std::array<GLfloat, 3> firstControlPoint =
+        std::array<double, 3> firstControlPoint =
             closedBezierCurveControlPoints[0];
         closedBezierCurveControlPoints.emplace_back(firstControlPoint);
       }
@@ -174,7 +174,7 @@ static void menuHandler(int menuOption) {
         break;
       }
       {
-        std::array<GLfloat, 3> firstControlPoint =
+        std::array<double, 3> firstControlPoint =
             closedBezierCurveControlPoints[0];
         closedBezierCurveControlPoints.emplace_back(firstControlPoint);
       }
