@@ -1,4 +1,5 @@
 #pragma once
+#include "config.h"
 #include <GL/freeglut.h>
 #include <array>
 #include <cstddef>
@@ -22,6 +23,18 @@ inline std::array<GLdouble, 16> getProjectionMatrix() {
 
 void windowResized(int newWidth, int newHeight);
 
+std::optional<std::array<double, 3>> projectWorldPointToWindow(
+    const std::array<double, 3> &worldPoint,
+    const std::array<GLdouble, 16> &modelviewMatrix,
+    const std::array<GLdouble, 16> &projectionMatrix = getProjectionMatrix(),
+    const std::array<GLint, 4> &viewport = getViewport());
+
+std::optional<std::array<double, 3>> unprojectWindowPointToWorld(
+    const std::array<double, 3> &windowPoint,
+    const std::array<GLdouble, 16> &modelviewMatrix,
+    const std::array<GLdouble, 16> &projectionMatrix = getProjectionMatrix(),
+    const std::array<GLint, 4> &viewport = getViewport());
+
 std::optional<std::vector<std::array<double, 3>>> randomizeControlPoints(
     std::size_t pointsNeeded, RandomPointDimensions pointDimensions,
     const std::array<GLdouble, 16> &modelviewMatrix);
@@ -37,3 +50,9 @@ std::vector<std::array<double, 3>> getBezierSurfaceControlPointsDefaultPoints();
 
 void applyDefaultBezierSurfaceCorners(
     std::span<std::array<double, 3>> controlPoints);
+
+void clearQuestionPointInteraction(QuestionID questionID);
+
+void clearAllPointInteractions();
+
+void clearInputState();

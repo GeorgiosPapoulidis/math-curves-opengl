@@ -8,4 +8,4 @@ void moveCurrentCamera(
 void rotateCurrentCamera(double angleDegrees, double rotationAxisX,
     double rotationAxisY, double rotationAxisZ);
 
-void updateCameraDragAnchor(int windowX, int windowY);
+void updateCurrentCameraDragAnchor(int windowX, int windowY);

@@ -83,6 +83,38 @@ void windowResized(int newWidth, int newHeight) {
       -halfWidth, halfWidth, -halfHeight, halfHeight, -halfDepth, halfDepth);
 }
 
+std::optional<std::array<double, 3>> projectWorldPointToWindow(
+    const std::array<double, 3> &worldPoint,
+    const std::array<GLdouble, 16> &modelviewMatrix,
+    const std::array<GLdouble, 16> &projectionMatrix,
+    const std::array<GLint, 4> &viewport) {
+  GLdouble windowX, windowY, windowZ;
+  if (gluProject(worldPoint[0], worldPoint[1], worldPoint[2],
+          modelviewMatrix.data(), projectionMatrix.data(), viewport.data(),
+          &windowX, &windowY, &windowZ) == GL_FALSE) {
+    std::cerr << "Failed to project world point to window.\n";
+    return std::nullopt;
+  }
+
+  return std::array<double, 3>{windowX, windowY, windowZ};
+}
+
+std::optional<std::array<double, 3>> unprojectWindowPointToWorld(
+    const std::array<double, 3> &windowPoint,
+    const std::array<GLdouble, 16> &modelviewMatrix,
+    const std::array<GLdouble, 16> &projectionMatrix,
+    const std::array<GLint, 4> &viewport) {
+  GLdouble worldX, worldY, worldZ;
+  if (gluUnProject(windowPoint[0], windowPoint[1], windowPoint[2],
+          modelviewMatrix.data(), projectionMatrix.data(), viewport.data(),
+          &worldX, &worldY, &worldZ) == GL_FALSE) {
+    std::cerr << "Failed to unproject window point to world.\n";
+    return std::nullopt;
+  }
+
+  return std::array<double, 3>{worldX, worldY, worldZ};
+}
+
 std::optional<std::vector<std::array<double, 3>>> randomizeControlPoints(
     std::size_t pointsNeeded, RandomPointDimensions pointDimensions,
     const std::array<GLdouble, 16> &modelviewMatrix) {
@@ -115,15 +147,14 @@ std::optional<std::vector<std::array<double, 3>>> randomizeControlPoints(
     }
 
     // Translate the random point from the camera space to the world space
-    GLdouble worldX, worldY, worldZ;
-    if (gluUnProject(windowX, windowY, windowZ, modelviewMatrix.data(),
-            projectionMatrix.data(), viewport.data(), &worldX, &worldY,
-            &worldZ) == GL_FALSE) {
-      std::cerr << "Failed to unproject random control point.\n";
+    std::optional<std::array<double, 3>> worldPoint =
+        unprojectWindowPointToWorld({windowX, windowY, windowZ},
+            modelviewMatrix, projectionMatrix, viewport);
+    if (!worldPoint.has_value()) {
       return std::nullopt;
     }
 
-    newControlPoints[pointIndex] = {worldX, worldY, worldZ};
+    newControlPoints[pointIndex] = worldPoint.value();
   }
 
   return newControlPoints;
@@ -143,21 +174,15 @@ std::optional<std::size_t> getProjectedPointClosestToMouse(
 
   for (std::size_t controlPointIndex = 0;
       controlPointIndex < controlPoints.size(); controlPointIndex++) {
-    GLdouble windowPointProjectionX, windowPointProjectionY,
-        windowPointProjectionZ;
-
-    if (gluProject(controlPoints[controlPointIndex][0],
-            controlPoints[controlPointIndex][1],
-            controlPoints[controlPointIndex][2], modelviewMatrix.data(),
-            projectionMatrix.data(), viewport.data(), &windowPointProjectionX,
-            &windowPointProjectionY, &windowPointProjectionZ) == GL_FALSE) {
-      std::cerr << "Failed to project control point while finding closest "
-                   "point to mouse.\n";
+    std::optional<std::array<double, 3>> projectedPoint =
+        projectWorldPointToWindow(controlPoints[controlPointIndex],
+            modelviewMatrix, projectionMatrix, viewport);
+    if (!projectedPoint.has_value()) {
       return std::nullopt;
     }
 
-    double deltaX = static_cast<double>(windowX) - windowPointProjectionX;
-    double deltaY = static_cast<double>(windowY) - windowPointProjectionY;
+    double deltaX = static_cast<double>(windowX) - projectedPoint.value()[0];
+    double deltaY = static_cast<double>(windowY) - projectedPoint.value()[1];
     double currentDistanceSquared = deltaX * deltaX + deltaY * deltaY;
 
     if (currentDistanceSquared <= shortestDistanceSquared) {
@@ -217,4 +242,47 @@ void applyDefaultBezierSurfaceCorners(
         BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS[cornerIndex],
         viewportWidth, viewportHeight, minimumViewportDimension);
   }
+}
+
+void clearQuestionPointInteraction(QuestionID questionID) {
+  switch (questionID) {
+  case BEZIER_SPLINES_QUESTION_ID:
+    bezierSplinesSelectedPointIndex.reset();
+    bezierSplinesCreatingNewPoint = false;
+    break;
+  case CLOSED_BEZIER_CURVE_QUESTION_ID:
+    closedBezierCurveSelectedPointIndex.reset();
+    closedBezierCurveCreatingNewPoint = false;
+    break;
+  case B_SPLINES_QUESTION_ID:
+    bSplinesSelectedPointIndex.reset();
+    bSplinesCreatingNewPoint = false;
+    break;
+  case BEZIER_SURFACE_QUESTION_ID:
+    break;
+  default:
+    std::cerr << "Invalid question ID for clearing point interaction.\n";
+    break;
+  }
+}
+
+void clearAllPointInteractions() {
+  bezierSplinesSelectedPointIndex.reset();
+  bezierSplinesCreatingNewPoint = false;
+  closedBezierCurveSelectedPointIndex.reset();
+  closedBezierCurveCreatingNewPoint = false;
+  bSplinesSelectedPointIndex.reset();
+  bSplinesCreatingNewPoint = false;
+}
+
+void clearInputState() {
+  leftMouseButtonHeldDown = false;
+  zKeyHeldDown = false;
+  leftShiftKeyHeldDown = false;
+  rightShiftKeyHeldDown = false;
+  leftCtrlKeyHeldDown = false;
+  rightCtrlKeyHeldDown = false;
+  keyboardModifiers = 0;
+
+  clearAllPointInteractions();
 }

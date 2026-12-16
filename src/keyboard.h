@@ -1,9 +1,5 @@
 #pragma once
 
-void clearAllPointInteractions();
-
-void resetInputState();
-
 void syncKeyboardModifiers();
 
 void keyboard(unsigned char key, int windowX, int windowY);

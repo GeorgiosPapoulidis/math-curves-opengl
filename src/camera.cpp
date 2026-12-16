@@ -19,8 +19,6 @@ void moveCurrentCamera(
   glMultMatrixd(modelviewMatrices[currentQuestionID].data());
   glGetDoublev(
       GL_MODELVIEW_MATRIX, modelviewMatrices[currentQuestionID].data());
-
-  glutPostRedisplay();
 }
 
 void rotateCurrentCamera(double angleDegrees, double rotationAxisX,
@@ -33,11 +31,9 @@ void rotateCurrentCamera(double angleDegrees, double rotationAxisX,
   glMultMatrixd(modelviewMatrices[currentQuestionID].data());
   glGetDoublev(
       GL_MODELVIEW_MATRIX, modelviewMatrices[currentQuestionID].data());
-
-  glutPostRedisplay();
 }
 
-void updateCameraDragAnchor(int windowX, int windowY) {
+void updateCurrentCameraDragAnchor(int windowX, int windowY) {
   previousMouseWindowX = windowX;
   previousMouseWindowY = getViewport()[3] - windowY;
   previousModelviewMatrices[currentQuestionID] =

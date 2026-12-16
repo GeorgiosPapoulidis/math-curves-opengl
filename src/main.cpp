@@ -15,7 +15,7 @@
 
 static void menuStatus(int status, int, int) {
   if (status == GLUT_MENU_IN_USE) {
-    resetInputState();
+    clearInputState();
     glutPostRedisplay();
   }
 }
@@ -57,43 +57,51 @@ static void menuHandler(int menuOption) {
     glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
     glutSetWindowTitle("Bezier Splines");
+    glutPostRedisplay();
     break;
   case CLOSED_BEZIER_CURVE_MENU_OPTION:
     currentQuestionID = CLOSED_BEZIER_CURVE_QUESTION_ID;
     glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
     glutSetWindowTitle("Closed Bezier Curve");
+    glutPostRedisplay();
     break;
   case B_SPLINES_MENU_OPTION:
     currentQuestionID = B_SPLINES_QUESTION_ID;
     glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
     glutSetWindowTitle("B-Splines");
+    glutPostRedisplay();
     break;
   case BEZIER_SURFACE_MENU_OPTION:
     currentQuestionID = BEZIER_SURFACE_QUESTION_ID;
     glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
     glutSetWindowTitle("Bezier Surface");
+    glutPostRedisplay();
     break;
   case CLEAR_POINTS_MENU_OPTION:
     switch (currentQuestionID) {
     case BEZIER_SPLINES_QUESTION_ID:
       bezierSplinesControlPoints.clear();
       bezierSplinesCurvePoints.clear();
+      glutPostRedisplay();
       break;
     case CLOSED_BEZIER_CURVE_QUESTION_ID:
       closedBezierCurveControlPoints.clear();
       closedBezierCurveCurvePoints.clear();
+      glutPostRedisplay();
       break;
     case B_SPLINES_QUESTION_ID:
       bSplinesControlPoints.clear();
       bSplinesCurvePoints.clear();
+      glutPostRedisplay();
       break;
     case BEZIER_SURFACE_QUESTION_ID:
       bezierSurfaceControlPoints.clear();
       bezierSurfaceSurfacePoints.clear();
       bezierSurfaceSurfaceColors.clear();
+      glutPostRedisplay();
       break;
     default:
       std::cerr << "Invalid question ID for clearing points.\n";
@@ -110,6 +118,7 @@ static void menuHandler(int menuOption) {
         bezierSurfaceSurfacePoints = std::move(surfaceData->points);
         bezierSurfaceSurfaceColors = std::move(surfaceData->colors);
       }
+      glutPostRedisplay();
       break;
     }
     default:
@@ -139,6 +148,7 @@ static void menuHandler(int menuOption) {
           newCurvePoints.has_value()) {
         bezierSplinesCurvePoints = std::move(newCurvePoints.value());
       }
+      glutPostRedisplay();
       break;
     }
     case CLOSED_BEZIER_CURVE_QUESTION_ID: {
@@ -159,6 +169,7 @@ static void menuHandler(int menuOption) {
           newCurvePoints.has_value()) {
         closedBezierCurveCurvePoints = std::move(newCurvePoints.value());
       }
+      glutPostRedisplay();
       break;
     }
     case B_SPLINES_QUESTION_ID: {
@@ -175,6 +186,7 @@ static void menuHandler(int menuOption) {
           newCurvePoints.has_value()) {
         bSplinesCurvePoints = std::move(newCurvePoints.value());
       }
+      glutPostRedisplay();
       break;
     }
     case BEZIER_SURFACE_QUESTION_ID: {
@@ -193,6 +205,7 @@ static void menuHandler(int menuOption) {
         bezierSurfaceSurfacePoints = std::move(surfaceData->points);
         bezierSurfaceSurfaceColors = std::move(surfaceData->colors);
       }
+      glutPostRedisplay();
       break;
     }
     default:
@@ -221,6 +234,7 @@ static void menuHandler(int menuOption) {
           newCurvePoints.has_value()) {
         bezierSplinesCurvePoints = std::move(newCurvePoints.value());
       }
+      glutPostRedisplay();
       break;
     }
     case CLOSED_BEZIER_CURVE_QUESTION_ID: {
@@ -241,6 +255,7 @@ static void menuHandler(int menuOption) {
           newCurvePoints.has_value()) {
         closedBezierCurveCurvePoints = std::move(newCurvePoints.value());
       }
+      glutPostRedisplay();
       break;
     }
     case B_SPLINES_QUESTION_ID: {
@@ -257,6 +272,7 @@ static void menuHandler(int menuOption) {
           newCurvePoints.has_value()) {
         bSplinesCurvePoints = std::move(newCurvePoints.value());
       }
+      glutPostRedisplay();
       break;
     }
     default:
@@ -266,12 +282,15 @@ static void menuHandler(int menuOption) {
     break;
   case RESET_CAMERA_MENU_OPTION:
     resetCurrentCamera();
+    glutPostRedisplay();
     break;
   case TOGGLE_CURVE_VISUALIZATION_MENU_OPTION:
     displayCurvesAsLines = !displayCurvesAsLines;
+    glutPostRedisplay();
     break;
   case TOGGLE_SURFACE_VISUALIZATION_MENU_OPTION:
     displaySurfaceAsSurface = !displaySurfaceAsSurface;
+    glutPostRedisplay();
     break;
   case PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION:
     std::cout << "Click one of the first 4 menu options to change the question "
@@ -310,7 +329,6 @@ static void menuHandler(int menuOption) {
     std::cerr << "Invalid menu option selected.\n";
     break;
   }
-  glutPostRedisplay();
 }
 
 // Create all right-click menus

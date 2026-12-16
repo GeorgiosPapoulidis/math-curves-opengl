@@ -1,57 +1,12 @@
 #include "keyboard.h"
 #include "camera.h"
 #include "config.h"
+#include "utils.h"
 #include <GL/freeglut.h>
-#include <iostream>
-#include <optional>
 
 static bool isZKey(unsigned char key) {
   unsigned char maskedKey = key & 0x7F;
   return maskedKey == 'z' || maskedKey == 'Z' || maskedKey == 26;
-}
-
-static void clearCurrentQuestionPointInteraction() {
-  switch (currentQuestionID) {
-  case BEZIER_SPLINES_QUESTION_ID:
-    bezierSplinesSelectedPointIndex.reset();
-    bezierSplinesCreatingNewPoint = false;
-    break;
-  case CLOSED_BEZIER_CURVE_QUESTION_ID:
-    closedBezierCurveSelectedPointIndex.reset();
-    closedBezierCurveCreatingNewPoint = false;
-    break;
-  case B_SPLINES_QUESTION_ID:
-    bSplinesSelectedPointIndex.reset();
-    bSplinesCreatingNewPoint = false;
-    break;
-  case BEZIER_SURFACE_QUESTION_ID:
-    break;
-  default:
-    std::cerr << "Invalid question ID for clearing selection on modifier key "
-                 "press.\n";
-    break;
-  }
-}
-
-void clearAllPointInteractions() {
-  bezierSplinesSelectedPointIndex.reset();
-  bezierSplinesCreatingNewPoint = false;
-  closedBezierCurveSelectedPointIndex.reset();
-  closedBezierCurveCreatingNewPoint = false;
-  bSplinesSelectedPointIndex.reset();
-  bSplinesCreatingNewPoint = false;
-}
-
-void resetInputState() {
-  leftMouseButtonHeldDown = false;
-  zKeyHeldDown = false;
-  leftShiftKeyHeldDown = false;
-  rightShiftKeyHeldDown = false;
-  leftCtrlKeyHeldDown = false;
-  rightCtrlKeyHeldDown = false;
-  keyboardModifiers = 0;
-
-  clearAllPointInteractions();
 }
 
 void syncKeyboardModifiers() {
@@ -79,7 +34,7 @@ void keyboard(unsigned char key, int windowX, int windowY) {
   if (!zKeyHeldDown && isZKey(key)) {
     zKeyHeldDown = true;
 
-    updateCameraDragAnchor(windowX, windowY);
+    updateCurrentCameraDragAnchor(windowX, windowY);
   }
 }
 
@@ -90,7 +45,7 @@ void keyboardUp(unsigned char key, int windowX, int windowY) {
   if (zKeyHeldDown && isZKey(key)) {
     zKeyHeldDown = false;
 
-    updateCameraDragAnchor(windowX, windowY);
+    updateCurrentCameraDragAnchor(windowX, windowY);
   }
 }
 
@@ -105,18 +60,22 @@ void special(int key, int windowX, int windowY) {
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (zKeyHeldDown) {
         moveCurrentCamera(0.0, 0.0, -Z_AXIS_MOVEMENT_INCREMENT);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       } else {
         moveCurrentCamera(0.0, Y_AXIS_MOVEMENT_INCREMENT, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
         rotateCurrentCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       } else {
         rotateCurrentCamera(-X_AXIS_ROTATION_INCREMENT_DEGREES, 1.0, 0.0, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     }
     break;
@@ -124,18 +83,22 @@ void special(int key, int windowX, int windowY) {
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (zKeyHeldDown) {
         moveCurrentCamera(0.0, 0.0, Z_AXIS_MOVEMENT_INCREMENT);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       } else {
         moveCurrentCamera(0.0, -Y_AXIS_MOVEMENT_INCREMENT, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
         rotateCurrentCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       } else {
         rotateCurrentCamera(X_AXIS_ROTATION_INCREMENT_DEGREES, 1.0, 0.0, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     }
     break;
@@ -143,15 +106,18 @@ void special(int key, int windowX, int windowY) {
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (!zKeyHeldDown) {
         moveCurrentCamera(-X_AXIS_MOVEMENT_INCREMENT, 0.0, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
         rotateCurrentCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       } else {
         rotateCurrentCamera(-Y_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 1.0, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     }
     break;
@@ -159,15 +125,18 @@ void special(int key, int windowX, int windowY) {
     if (activeModifiers == GLUT_ACTIVE_SHIFT) {
       if (!zKeyHeldDown) {
         moveCurrentCamera(X_AXIS_MOVEMENT_INCREMENT, 0.0, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     } else if (activeModifiers == GLUT_ACTIVE_CTRL) {
       if (zKeyHeldDown) {
         rotateCurrentCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       } else {
         rotateCurrentCamera(Y_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 1.0, 0.0);
-        updateCameraDragAnchor(windowX, windowY);
+        updateCurrentCameraDragAnchor(windowX, windowY);
+        glutPostRedisplay();
       }
     }
     break;
@@ -177,8 +146,8 @@ void special(int key, int windowX, int windowY) {
     }
     leftShiftKeyHeldDown = true;
     keyboardModifiers |= GLUT_ACTIVE_SHIFT;
-    updateCameraDragAnchor(windowX, windowY);
-    clearCurrentQuestionPointInteraction();
+    updateCurrentCameraDragAnchor(windowX, windowY);
+    clearQuestionPointInteraction(currentQuestionID);
     glutPostRedisplay();
     break;
   case GLUT_KEY_SHIFT_R:
@@ -187,8 +156,8 @@ void special(int key, int windowX, int windowY) {
     }
     rightShiftKeyHeldDown = true;
     keyboardModifiers |= GLUT_ACTIVE_SHIFT;
-    updateCameraDragAnchor(windowX, windowY);
-    clearCurrentQuestionPointInteraction();
+    updateCurrentCameraDragAnchor(windowX, windowY);
+    clearQuestionPointInteraction(currentQuestionID);
     glutPostRedisplay();
     break;
   case GLUT_KEY_CTRL_L:
@@ -197,8 +166,8 @@ void special(int key, int windowX, int windowY) {
     }
     leftCtrlKeyHeldDown = true;
     keyboardModifiers |= GLUT_ACTIVE_CTRL;
-    updateCameraDragAnchor(windowX, windowY);
-    clearCurrentQuestionPointInteraction();
+    updateCurrentCameraDragAnchor(windowX, windowY);
+    clearQuestionPointInteraction(currentQuestionID);
     glutPostRedisplay();
     break;
   case GLUT_KEY_CTRL_R:
@@ -207,8 +176,8 @@ void special(int key, int windowX, int windowY) {
     }
     rightCtrlKeyHeldDown = true;
     keyboardModifiers |= GLUT_ACTIVE_CTRL;
-    updateCameraDragAnchor(windowX, windowY);
-    clearCurrentQuestionPointInteraction();
+    updateCurrentCameraDragAnchor(windowX, windowY);
+    clearQuestionPointInteraction(currentQuestionID);
     glutPostRedisplay();
     break;
   default:
@@ -222,28 +191,28 @@ void specialUp(int key, int windowX, int windowY) {
   switch (key) {
   case GLUT_KEY_SHIFT_L:
     leftShiftKeyHeldDown = false;
-    updateCameraDragAnchor(windowX, windowY);
+    updateCurrentCameraDragAnchor(windowX, windowY);
     if (!rightShiftKeyHeldDown) {
       keyboardModifiers &= ~GLUT_ACTIVE_SHIFT;
     }
     break;
   case GLUT_KEY_SHIFT_R:
     rightShiftKeyHeldDown = false;
-    updateCameraDragAnchor(windowX, windowY);
+    updateCurrentCameraDragAnchor(windowX, windowY);
     if (!leftShiftKeyHeldDown) {
       keyboardModifiers &= ~GLUT_ACTIVE_SHIFT;
     }
     break;
   case GLUT_KEY_CTRL_L:
     leftCtrlKeyHeldDown = false;
-    updateCameraDragAnchor(windowX, windowY);
+    updateCurrentCameraDragAnchor(windowX, windowY);
     if (!rightCtrlKeyHeldDown) {
       keyboardModifiers &= ~GLUT_ACTIVE_CTRL;
     }
     break;
   case GLUT_KEY_CTRL_R:
     rightCtrlKeyHeldDown = false;
-    updateCameraDragAnchor(windowX, windowY);
+    updateCurrentCameraDragAnchor(windowX, windowY);
     if (!leftCtrlKeyHeldDown) {
       keyboardModifiers &= ~GLUT_ACTIVE_CTRL;
     }
