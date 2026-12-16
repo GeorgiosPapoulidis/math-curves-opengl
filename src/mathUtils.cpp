@@ -108,3 +108,27 @@ GLfloat cubicBSplineBasis(std::size_t basisIndex, GLfloat parameter) {
     return 0.0f;
   }
 }
+
+void enforceBezierSplinesC1Continuity(
+    std::span<std::array<GLfloat, 3>> controlPoints, std::size_t curveDegree,
+    std::size_t segmentCount) {
+  assert(curveDegree >= 3 &&
+         "Bezier splines require degree >= 3 for independent C1 continuity "
+         "handles.");
+  assert(controlPoints.size() == segmentCount * curveDegree + 1 &&
+         "Bezier splines control points size mismatch.");
+  for (std::size_t segmentIndex = 1; segmentIndex < segmentCount;
+      segmentIndex++) {
+    std::size_t connectionPointIndex = segmentIndex * curveDegree;
+
+    controlPoints[connectionPointIndex + 1][0] =
+        2.0f * controlPoints[connectionPointIndex][0] -
+        controlPoints[connectionPointIndex - 1][0];
+    controlPoints[connectionPointIndex + 1][1] =
+        2.0f * controlPoints[connectionPointIndex][1] -
+        controlPoints[connectionPointIndex - 1][1];
+    controlPoints[connectionPointIndex + 1][2] =
+        2.0f * controlPoints[connectionPointIndex][2] -
+        controlPoints[connectionPointIndex - 1][2];
+  }
+}

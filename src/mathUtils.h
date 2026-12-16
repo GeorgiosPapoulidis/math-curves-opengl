@@ -17,3 +17,7 @@ std::array<GLfloat, 3> evaluateSurfaceFromBasisWeights3D(
     std::span<const std::array<GLfloat, 3>> controlPoints);
 
 GLfloat cubicBSplineBasis(std::size_t basisIndex, GLfloat parameter);
+
+void enforceBezierSplinesC1Continuity(
+    std::span<std::array<GLfloat, 3>> controlPoints, std::size_t curveDegree,
+    std::size_t segmentCount);

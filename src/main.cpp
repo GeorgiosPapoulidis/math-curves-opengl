@@ -2,36 +2,14 @@
 #include "config.h"
 #include "curveCalculations.h"
 #include "keyboard.h"
+#include "mathUtils.h"
 #include "mouse.h"
 #include "paintings.h"
 #include "utils.h"
 #include <GL/freeglut.h>
 #include <array>
-#include <cassert>
-#include <cstddef>
 #include <iostream>
 #include <vector>
-
-static void enforceBezierSplinesC1Continuity() {
-  assert(bezierSplinesControlPoints.size() ==
-             BEZIER_SPLINES_TOTAL_CONTROL_POINTS &&
-         "Bezier splines control points size mismatch.");
-  for (std::size_t segmentIndex = 1;
-      segmentIndex < BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS; segmentIndex++) {
-    std::size_t connectionPointIndex =
-        segmentIndex * BEZIER_SPLINES_CURVE_DEGREE;
-
-    bezierSplinesControlPoints[connectionPointIndex + 1][0] =
-        2.0f * bezierSplinesControlPoints[connectionPointIndex][0] -
-        bezierSplinesControlPoints[connectionPointIndex - 1][0];
-    bezierSplinesControlPoints[connectionPointIndex + 1][1] =
-        2.0f * bezierSplinesControlPoints[connectionPointIndex][1] -
-        bezierSplinesControlPoints[connectionPointIndex - 1][1];
-    bezierSplinesControlPoints[connectionPointIndex + 1][2] =
-        2.0f * bezierSplinesControlPoints[connectionPointIndex][2] -
-        bezierSplinesControlPoints[connectionPointIndex - 1][2];
-  }
-}
 
 static void menuStatus(int status, int, int) {
   if (status == GLUT_MENU_IN_USE) {
@@ -142,7 +120,9 @@ static void menuHandler(int menuOption) {
         break;
       }
 
-      enforceBezierSplinesC1Continuity();
+      enforceBezierSplinesC1Continuity(bezierSplinesControlPoints,
+          BEZIER_SPLINES_CURVE_DEGREE,
+          BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS);
 
       calculateBezierSplinesCurvePoints();
       break;
@@ -189,7 +169,9 @@ static void menuHandler(int menuOption) {
         break;
       }
 
-      enforceBezierSplinesC1Continuity();
+      enforceBezierSplinesC1Continuity(bezierSplinesControlPoints,
+          BEZIER_SPLINES_CURVE_DEGREE,
+          BEZIER_SPLINES_NUMBER_OF_SPLINE_SEGMENTS);
 
       calculateBezierSplinesCurvePoints();
       break;
