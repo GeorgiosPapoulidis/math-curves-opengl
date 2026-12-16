@@ -58,13 +58,6 @@ static std::array<GLfloat, 3> hsvToRgb(
       bluePrime + brightnessOffset};
 }
 
-static std::array<double, 3> scaleSurfacePointByViewport(
-    const std::array<double, 3> &ratios, double viewportWidth,
-    double viewportHeight, double minimumViewportDimension) {
-  return {ratios[0] * viewportWidth, ratios[1] * viewportHeight,
-      ratios[2] * minimumViewportDimension};
-}
-
 void windowResized(int newWidth, int newHeight) {
   if (newWidth <= 0 || newHeight <= 0) {
     return;
@@ -213,34 +206,17 @@ std::array<GLfloat, 3> computeBrightColor(const std::array<double, 3> &point) {
 
 std::vector<std::array<double, 3>>
 getBezierSurfaceControlPointsDefaultPoints() {
-  const std::array<GLint, 4> viewport = getViewport();
-  double viewportWidth = static_cast<double>(viewport[2]);
-  double viewportHeight = static_cast<double>(viewport[3]);
-  double minimumViewportDimension = std::min(viewportWidth, viewportHeight);
-
-  std::vector<std::array<double, 3>> defaultPoints;
-  defaultPoints.reserve(BEZIER_SURFACE_TOTAL_CONTROL_POINTS);
-  for (const std::array<double, 3> &ratios :
-      BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS) {
-    defaultPoints.emplace_back(scaleSurfacePointByViewport(
-        ratios, viewportWidth, viewportHeight, minimumViewportDimension));
-  }
-  return defaultPoints;
+  return {BEZIER_SURFACE_DEFAULT_CONTROL_POINTS.begin(),
+      BEZIER_SURFACE_DEFAULT_CONTROL_POINTS.end()};
 }
 
 void applyDefaultBezierSurfaceCorners(
     std::span<std::array<double, 3>> controlPoints) {
   assert(controlPoints.size() == BEZIER_SURFACE_TOTAL_CONTROL_POINTS &&
          "Bezier surface control points size mismatch.");
-  const std::array<GLint, 4> viewport = getViewport();
-  double viewportWidth = static_cast<double>(viewport[2]);
-  double viewportHeight = static_cast<double>(viewport[3]);
-  double minimumViewportDimension = std::min(viewportWidth, viewportHeight);
-
   for (std::size_t cornerIndex : BEZIER_SURFACE_CORNER_INDICES) {
-    controlPoints[cornerIndex] = scaleSurfacePointByViewport(
-        BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS[cornerIndex],
-        viewportWidth, viewportHeight, minimumViewportDimension);
+    controlPoints[cornerIndex] =
+        BEZIER_SURFACE_DEFAULT_CONTROL_POINTS[cornerIndex];
   }
 }
 

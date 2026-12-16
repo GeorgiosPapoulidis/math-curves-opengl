@@ -93,7 +93,7 @@ static_assert(
         areColorChannelsInUnitRange(SURFACE_INTERIOR_CONTROL_POINT_COLOR),
     "All color channels must be in [0.0, 1.0].");
 
-inline constexpr double RANDOM_POINT_VIEWPORT_SPAN = 0.6;
+inline constexpr double RANDOM_POINT_VIEWPORT_SPAN = 0.5;
 static_assert(
     RANDOM_POINT_VIEWPORT_SPAN > 0.0 && RANDOM_POINT_VIEWPORT_SPAN <= 1.0,
     "Random point viewport span must be in (0.0, 1.0].");
@@ -185,35 +185,61 @@ inline constexpr std::array<std::size_t, 4> BEZIER_SURFACE_CORNER_INDICES = {0,
     (BEZIER_SURFACE_ROW_DEGREE * BEZIER_SURFACE_CONTROL_POINT_COLUMNS),
     (BEZIER_SURFACE_ROW_DEGREE * BEZIER_SURFACE_CONTROL_POINT_COLUMNS) +
         BEZIER_SURFACE_COLUMN_DEGREE};
-inline constexpr auto BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS =
+inline constexpr double BEZIER_SURFACE_DEFAULT_UNIT_SCALE = 400.0 / 3.0;
+inline constexpr auto BEZIER_SURFACE_DEFAULT_CONTROL_POINTS =
     std::to_array<std::array<double, 3>>({
         // Row 0 (low X)
-        {-1.5 / 5.0, -1.5 / 5.0, 1.5 / 5.0},
-        {-1.5 / 5.0, -0.5 / 5.0, 0.0 / 5.0},
-        {-1.0 / 5.0, 0.5 / 5.0, -1.0 / 5.0},
-        {-1.5 / 5.0, -1.5 / 5.0, -1.5 / 5.0},
+        {-1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {-1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE, 0.0},
+        {-1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {-1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
 
         // Row 1
-        {-0.5 / 5.0, -1.0 / 5.0, 0.5 / 5.0},
-        {-0.5 / 5.0, 0.0 / 5.0, -0.5 / 5.0},
-        {0.5 / 5.0, 1.0 / 5.0, 0.0 / 5.0},
-        {-1.0 / 5.0, -1.0 / 5.0, -1.0 / 5.0},
+        {-0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {-0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE, 0.0,
+            -0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE, 0.0},
+        {-1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
 
         // Row 2
-        {0.5 / 5.0, -1.0 / 5.0, -0.5 / 5.0},
-        {0.5 / 5.0, 0.0 / 5.0, 0.5 / 5.0},
-        {1.0 / 5.0, 1.0 / 5.0, -1.0 / 5.0},
-        {-1.0 / 5.0, 0.0 / 5.0, 0.0 / 5.0},
+        {0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE, 0.0,
+            0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {-1.0 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE, 0.0, 0.0},
 
         // Row 3 (high X)
-        {1.5 / 5.0, -1.5 / 5.0, 1.5 / 5.0},
-        {1.5 / 5.0, -0.5 / 5.0, 0.0 / 5.0},
-        {0.5 / 5.0, 0.5 / 5.0, -0.5 / 5.0},
-        {1.5 / 5.0, -1.5 / 5.0, -1.5 / 5.0},
+        {1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE, 0.0},
+        {0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -0.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
+        {1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE,
+            -1.5 * BEZIER_SURFACE_DEFAULT_UNIT_SCALE},
     });
-static_assert(BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS.size() ==
+static_assert(BEZIER_SURFACE_DEFAULT_CONTROL_POINTS.size() ==
                   BEZIER_SURFACE_TOTAL_CONTROL_POINTS,
-    "Update BEZIER_SURFACE_DEFAULT_CONTROL_POINT_VIEWPORT_RATIOS when "
+    "Update BEZIER_SURFACE_DEFAULT_CONTROL_POINTS when "
     "changing Bezier surface degrees.");
 
 extern std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
